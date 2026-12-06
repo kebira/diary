@@ -1062,6 +1062,7 @@
         state: state, stage: stage, score: score, lives: lives,
         total: bricks.length, alive: alive, balls: balls.length,
         paddle: Math.round(paddle.x), paddleW: Math.round(paddle.w),
+        ballPos: balls.map(function (b) { return [Math.round(b.x), Math.round(b.y)]; }),
         lasers: lasers.length, items: items.length, wide: Math.round(wideT * 10) / 10
       };
     },
