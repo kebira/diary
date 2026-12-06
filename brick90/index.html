@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#07071a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="케비라 벽돌깨기 90" />
+<title>케비라 벽돌깨기 90</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(120% 90% at 50% 0%,#12123a 0%,#07071a 55%,#05040e 100%);
+    color:#fff;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
+    font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+    display:flex;justify-content:center;
+  }
+  .app{
+    width:100%;max-width:552px;height:100vh;height:100dvh;
+    display:flex;flex-direction:column;gap:6px;padding:6px 8px 5px;
+  }
+  #bar{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px;
+    background:linear-gradient(180deg,#191946 0%,#12123a 100%);
+    border:2px solid #3a3aa0;border-radius:11px;padding:5px 8px;min-height:40px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 10px rgba(0,0,0,.45);
+  }
+  .title{
+    font-size:clamp(11px,2.4vw,16px);font-weight:900;letter-spacing:.2px;white-space:nowrap;
+    color:#ffd21f;text-shadow:0 0 10px rgba(255,210,31,.35),2px 2px 0 #a8004f;
+  }
+  .title .n{color:#ff6bd6}
+  .btns{display:flex;gap:5px;flex:0 0 auto}
+  .btns button{
+    font-family:inherit;font-size:11px;font-weight:800;line-height:1;color:#fff;white-space:nowrap;
+    background:#25256a;border:1.5px solid #7d7dff;border-radius:8px;padding:7px 8px;cursor:pointer;
+    box-shadow:0 2px 0 #0d0d2b;transition:background .12s;
+  }
+  .btns button:active{background:#4a4aa0;box-shadow:none;transform:translateY(1px)}
+  .btns button.on{border-color:#5effa4;color:#c9ffe0}
+  #wrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;line-height:0;border-radius:10px;overflow:hidden}
+  #crt{
+    position:absolute;inset:0;pointer-events:none;border-radius:10px;
+    background:repeating-linear-gradient(180deg,rgba(0,0,0,.15) 0 1px,rgba(0,0,0,0) 1px 3px);
+  }
+  canvas{
+    display:block;background:#000;touch-action:none;border-radius:10px;
+    box-shadow:0 0 0 2px #3a3aa0,0 0 30px rgba(120,80,255,.28),0 10px 30px rgba(0,0,0,.55);
+    cursor:crosshair;
+  }
+  #legend{
+    flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+    gap:5px 10px;font-size:10.5px;color:#a9a9dd;
+  }
+  #legend .it{display:flex;align-items:center;gap:4px;white-space:nowrap}
+  #legend i{
+    font-style:normal;font-weight:900;font-size:9px;line-height:1;color:#0a0a18;
+    width:20px;height:14px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 6px rgba(255,255,255,.18);
+  }
+  #legend .l{background:#3bff6a}
+  #legend .m{background:#ff4bb8}
+  #legend .s{background:#ffe53b}
+  #legend .u{background:#ff5c5c}
+  #hint{
+    flex:0 0 auto;text-align:center;font-size:10.5px;color:#7c7cb8;letter-spacing:.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  @media (max-width:440px){
+    .btns button{font-size:10px;padding:6px 6px}
+    #bar{padding:5px 6px}
+    #legend{gap:4px 8px;font-size:10px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="bar">
+    <div class="title">케비라 <span>벽돌깨기</span> <span class="n">90</span></div>
+    <div class="btns">
+      <button id="btnSound" type="button">소리 ON</button>
+      <button id="btnPause" type="button">일시정지</button>
+      <button id="btnRestart" type="button">다시하기</button>
+    </div>
+  </div>
+  <div id="wrap"><div id="stage"><canvas id="c"></canvas><div id="crt"></div></div></div>
+  <div id="legend">
+    <span class="it"><i class="l">L</i>와이드 패들</span>
+    <span class="it"><i class="m">M</i>멀티볼</span>
+    <span class="it"><i class="s">S</i>레이저</span>
+    <span class="it"><i class="u">+1</i>생명</span>
+  </div>
+  <div id="hint">한 손가락 좌우 드래그 · ←/→ 또는 A/D · 스페이스로 발사</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 기본 상수 ================= */
+  var LW = 480, LH = 640;                 // 논리 해상도 (세로형)
+  var COLS = 10, BW = 42, BH = 20, GAP = 4, BX0 = 12, BY0 = 66;
+  var PAD_Y = LH - 44, PAD_H = 12, PAD_BASE = 84;
+  var BALL_R = 7, MAX_STAGE = 20, MAX_LIVES = 5;
+  var HUD_H = 52, TOP_WALL = 56;
+  var FONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
+  var HI_KEY = 'kebira_brick90_hi_v1';
+
+  var PALETTE = ['#ff3b5c', '#ff9f1a', '#ffe53b', '#3bff6a', '#3bd8ff', '#5b7bff', '#c24bff', '#ff4bb8'];
+  var RAINBOW = ['#ff3b5c', '#ff9f1a', '#ffe53b', '#3bff6a', '#3bd8ff', '#c24bff'];
+  var ITEMS = ['L', 'M', 'S', '1UP'];
+  var ITEM_COLOR = { L: '#3bff6a', M: '#ff4bb8', S: '#ffe53b', '1UP': '#ff5c5c' };
+  var HEART = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $('c');
+  var ctx = canvas.getContext('2d', { alpha: false });
+  var wrap = $('wrap');
+  var hintEl = $('hint');
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  /* ================= 색 계산 (벽돌 입체감) ================= */
+  function hex2rgb(h) {
+    var n = parseInt(h.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mix(hex, amt) {
+    var c = hex2rgb(hex);
+    var f = function (v) { return Math.round(amt >= 0 ? v + (255 - v) * amt : v * (1 + amt)); };
+    return 'rgb(' + f(c[0]) + ',' + f(c[1]) + ',' + f(c[2]) + ')';
+  }
+  var COLORS = PALETTE.map(function (c) {
+    return { base: c, hi: mix(c, 0.55), lo: mix(c, -0.5), glow: mix(c, 0.1) };
+  });
+  var SILVER_A = { base: '#dfe7f3', hi: '#ffffff', lo: '#8e99ad', glow: '#d6e6ff' };
+  var SILVER_B = { base: '#7d8798', hi: '#aab6c8', lo: '#4b5362', glow: '#93a7c4' };
+
+  /* ================= 반응형 + DPR ================= */
+  var dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var cw = wrap.clientWidth, chh = wrap.clientHeight;
+    if (!cw || cw < 40) cw = Math.min(window.innerWidth - 16, 620);
+    if (!chh || chh < 40) chh = window.innerHeight - 120;
+    var w = Math.min(cw, 620);
+    var h = w * LH / LW;
+    if (h > chh) { h = chh; w = h * LW / LH; }
+    w = Math.max(160, Math.floor(w));
+    h = Math.max(214, Math.floor(h));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    buildBackdrop();
+  }
+
+  /* ================= 상태 ================= */
+  var state = 'menu';  // menu, ready, playing, paused, clear, over, win
+  var stage = 1, score = 0, lives = 3;
+  var hiScore = loadHi();
+  var bricks = [], balls = [], items = [], lasers = [], parts = [];
+  var total = 0;
+  var paddle = { x: LW / 2, tx: LW / 2, w: PAD_BASE, cd: 0 };
+  var wideT = 0, laserT = 0, stageT = 0, overT = 0;
+  var toastT = 0, toastText = '', toastColor = '#fff';
+  var keysL = false, keysR = false, keyDir = 0;
+  var pDown = false, pX = 0, pY = 0, pT = 0, pMoved = false;
+  var phase = 0, last = performance.now();
+
+  function loadHi() {
+    try { return parseInt(localStorage.getItem(HI_KEY) || '0', 10) || 0; } catch (e) { return 0; }
+  }
+  function saveHi() {
+    try { localStorage.setItem(HI_KEY, String(hiScore)); } catch (e) {}
+  }
+  function pad(n) { return String(n).padStart(6, '0'); }
+  function addScore(p) { score += p; if (score > hiScore) hiScore = score; }
+  function toast(t, dur, color) { toastText = t; toastT = dur; toastColor = color || '#fff'; }
+
+  /* ================= 스테이지 (20단계 · 8패턴) ================= */
+  function onPattern(p, r, c, rows, n) {
+    var dc = Math.abs(c - 4.5), dr = Math.abs(r - (rows - 1) / 2);
+    switch (p) {
+      case 0: return true;                                                   // 꽉 찬 벽
+      case 1: return (r + c) % 2 === 0;                                      // 체크
+      case 2: return dc <= 0.5 + r * 0.9;                                    // 피라미드
+      case 3: return dc * 0.7 + dr <= rows / 2 + 0.2;                        // 다이아몬드
+      case 4: return r === 0 || r === rows - 1 || c === 0 || c === COLS - 1; // 테두리
+      case 5: {                                                              // X자
+        var xa = r * (COLS - 1) / (rows - 1);
+        return Math.abs(c - xa) <= 0.6 || Math.abs(c - (COLS - 1 - xa)) <= 0.6;
+      }
+      case 6: return c % 2 === 0;                                            // 세로줄
+      default: return ((r * 7 + c * 3 + n) % 4) !== 0;                       // 난수형
+    }
+  }
+  function makeBricks(n) {
+    var rows = 5 + (n % 4);
+    var p = (n - 1) % 8;
+    var list = [];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < COLS; c++) {
+        if (!onPattern(p, r, c, rows, n)) continue;
+        var type = 1, hp = 1;
+        if (n >= 4 && (r + c + n) % 5 === 0) { type = 2; hp = 2; }        // 은색 2회
+        else if (n >= 3 && (r * c + n) % 6 === 0) { type = 3; }           // 무지개
+        list.push({
+          x: BX0 + c * (BW + GAP), y: BY0 + r * (BH + GAP),
+          w: BW, h: BH, r: r, c: c, type: type, hp: hp,
+          col: (r + n) % PALETTE.length, alive: true, born: 0
+        });
+      }
+    }
+    return list;
+  }
+
+  /* ================= 공 ================= */
+  function newBall() {
+    return {
+      x: paddle.x, y: PAD_Y - PAD_H / 2 - BALL_R,
+      vx: 0, vy: 0, stuck: true, lost: false, trail: []
+    };
+  }
+  // 스테이지가 오를수록 조금씩, 벽돌이 깨질수록 아주 조금씩만 빨라진다 (성인 편안한 속도)
+  function curSpeed() {
+    var alive = 0, i;
+    for (i = 0; i < bricks.length; i++) if (bricks[i].alive) alive++;
+    var ratio = total ? 1 - alive / total : 0;
+    return (210 + (stage - 1) * 9) * (1 + 0.2 * ratio);
+  }
+  function normBall(b, sp) {
+    var m = Math.hypot(b.vx, b.vy) || 1;
+    var vx = b.vx / m * sp, vy = b.vy / m * sp;
+    var minVy = sp * 0.25;
+    if (Math.abs(vy) < minVy) {
+      vy = (vy < 0 ? -1 : 1) * minVy;
+      vx = (vx < 0 ? -1 : 1) * Math.sqrt(Math.max(sp * sp - minVy * minVy, 1));
+    }
+    b.vx = vx; b.vy = vy;
+  }
+
+  /* ================= 흐름 ================= */
+  function loadStage(n) {
+    stage = n;
+    bricks = makeBricks(n);
+    total = bricks.length;
+    balls = [newBall()];
+    items = []; lasers = [];
+    paddle.w = PAD_BASE; wideT = 0; laserT = 0; paddle.cd = 0;
+    state = 'ready';
+    updatePauseBtn();
+    toast('스테이지 ' + n, 1.6, '#ffd21f');
+  }
+  function startGame() {
+    score = 0; lives = 3; overT = 0;
+    parts = [];
+    loadStage(1);
+  }
+  function launch() {
+    var sp = curSpeed();
+    for (var i = 0; i < balls.length; i++) {
+      var b = balls[i];
+      if (b.stuck) {
+        b.stuck = false;
+        var vx = (Math.random() - 0.5) * sp * 0.55;
+        b.vx = vx;
+        b.vy = -Math.sqrt(Math.max(sp * sp - vx * vx, 1));
+      }
+    }
+    state = 'playing';
+    updatePauseBtn();
+    sfxStart();
+  }
+  function loseLife() {
+    lives--;
+    sfxLose();
+    items = []; lasers = []; laserT = 0; wideT = 0; paddle.w = PAD_BASE;
+    if (lives <= 0) {
+      state = 'over'; overT = 1.0; saveHi();
+      toast('게임 오버', 1.6, '#ff3b5c');
+    } else {
+      balls = [newBall()];
+      state = 'ready';
+      toast('생명 -1', 1.2, '#ff3b5c');
+    }
+    updatePauseBtn();
+  }
+  function applyItem(t) {
+    sfxItem();
+    if (t === 'L') {
+      paddle.w = PAD_BASE * 1.5; wideT = 12; toast('와이드 패들!', 1.5, '#3bff6a');
+    } else if (t === 'M') {
+      var add = [];
+      for (var i = 0; i < balls.length; i++) {
+        if (balls.length + add.length >= 8) break;
+        var b = balls[i];
+        add.push({ x: b.x, y: b.y, vx: -b.vx, vy: b.vy, stuck: false, lost: false, trail: [] });
+      }
+      balls = balls.concat(add);
+      toast('멀티볼!', 1.5, '#ff4bb8');
+    } else if (t === 'S') {
+      laserT = 10; paddle.cd = 0; toast('레이저!', 1.5, '#ffe53b');
+    } else if (t === '1UP') {
+      lives = Math.min(MAX_LIVES, lives + 1); toast('1UP!', 1.5, '#ff5c5c');
+    }
+  }
+  function hitBrick(br) {
+    if (br.type === 2 && br.hp > 1) {
+      br.hp--; sfxSteel();
+      spawnParts(br.x + br.w / 2, br.y + br.h / 2, '#e6ecf5', 5);
+      return;
+    }
+    br.alive = false;
+    var base = br.type === 2 ? 30 : (br.type === 3 ? 20 : 10);
+    addScore(Math.round(base * (1 + (stage - 1) * 0.1)));
+    sfxBrick(br.type);
+    spawnParts(br.x + br.w / 2, br.y + br.h / 2,
+      br.type === 3 ? '#ffffff' : (br.type === 2 ? '#cfe0ff' : COLORS[br.col].base), 9);
+    if (Math.random() < 0.15) {
+      items.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, t: ITEMS[(Math.random() * ITEMS.length) | 0] });
+    }
+    var left = 0, i;
+    for (i = 0; i < bricks.length; i++) if (bricks[i].alive) left++;
+    if (left === 0) {
+      state = 'clear'; stageT = 2.2;
+      addScore(stage * 100);
+      sfxClear();
+      toast('스테이지 클리어!', 2.2, '#3bff6a');
+      saveHi();
+      updatePauseBtn();
+    }
+  }
+
+  /* ================= 업데이트 ================= */
+  function updatePaddle(dt) {
+    if (keyDir) paddle.tx += keyDir * 720 * dt;
+    var half = paddle.w / 2;
+    paddle.tx = clamp(paddle.tx, half, LW - half);
+    paddle.x += (paddle.tx - paddle.x) * Math.min(1, dt * 22);
+  }
+
+  function moveBallOnce(b, dt, sp) {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    if (b.x - BALL_R < 1) { b.x = 1 + BALL_R; b.vx = Math.abs(b.vx); sfxWall(); }
+    else if (b.x + BALL_R > LW - 1) { b.x = LW - 1 - BALL_R; b.vx = -Math.abs(b.vx); sfxWall(); }
+    if (b.y - BALL_R < TOP_WALL) { b.y = TOP_WALL + BALL_R; b.vy = Math.abs(b.vy); sfxWall(); }
+
+    var half = paddle.w / 2, top = PAD_Y - PAD_H / 2;
+    if (b.vy > 0 && b.y + BALL_R >= top && b.y + BALL_R <= top + PAD_H + 8 &&
+        b.x >= paddle.x - half - BALL_R && b.x <= paddle.x + half + BALL_R) {
+      var hit = clamp((b.x - paddle.x) / half, -1, 1);
+      b.vx = hit * sp * 0.85;
+      var vy = Math.sqrt(Math.max(sp * sp - b.vx * b.vx, (sp * 0.42) * (sp * 0.42)));
+      b.vy = -vy;
+      b.y = top - BALL_R;
+      sfxPaddle();
+    }
+
+    for (var i = 0; i < bricks.length; i++) {
+      var br = bricks[i];
+      if (!br.alive) continue;
+      var cx = clamp(b.x, br.x, br.x + br.w), cy = clamp(b.y, br.y, br.y + br.h);
+      var dx = b.x - cx, dy = b.y - cy;
+      if (dx * dx + dy * dy < BALL_R * BALL_R) {
+        var pL = b.x + BALL_R - br.x, pR = br.x + br.w - (b.x - BALL_R);
+        var pT = b.y + BALL_R - br.y, pB = br.y + br.h - (b.y - BALL_R);
+        var m = Math.min(pL, pR, pT, pB);
+        if (m === pL) { b.x = br.x - BALL_R; b.vx = -Math.abs(b.vx); }
+        else if (m === pR) { b.x = br.x + br.w + BALL_R; b.vx = Math.abs(b.vx); }
+        else if (m === pT) { b.y = br.y - BALL_R; b.vy = -Math.abs(b.vy); }
+        else { b.y = br.y + br.h + BALL_R; b.vy = Math.abs(b.vy); }
+        hitBrick(br);
+        break;
+      }
+    }
+
+    if (b.y - BALL_R > LH) b.lost = true;
+  }
+
+  function updateGame(dt) {
+    var sp = curSpeed();
+    var half = paddle.w / 2, top = PAD_Y - PAD_H / 2;
+    var i;
+
+    if (wideT > 0) { wideT -= dt; if (wideT <= 0) paddle.w = PAD_BASE; }
+    if (laserT > 0) {
+      laserT -= dt; paddle.cd -= dt;
+      if (paddle.cd <= 0) {
+        paddle.cd = 0.35;
+        lasers.push({ x: paddle.x - paddle.w / 2 + 6, y: top });
+        lasers.push({ x: paddle.x + paddle.w / 2 - 6, y: top });
+        sfxLaser();
+      }
+    }
+
+    for (i = 0; i < lasers.length; i++) lasers[i].y -= 520 * dt;
+    lasers = lasers.filter(function (L) {
+      if (L.y < TOP_WALL) return false;
+      for (var k = 0; k < bricks.length; k++) {
+        var b = bricks[k];
+        if (b.alive && L.x >= b.x && L.x <= b.x + b.w && L.y >= b.y && L.y <= b.y + b.h) {
+          hitBrick(b); return false;
+        }
+      }
+      return true;
+    });
+
+    for (i = 0; i < items.length; i++) items[i].y += 130 * dt;
+    items = items.filter(function (it) {
+      if (it.y > LH) return false;
+      if (it.y + 8 >= top && it.y - 8 <= top + PAD_H &&
+          it.x >= paddle.x - half - 10 && it.x <= paddle.x + half + 10) {
+        applyItem(it.t); return false;
+      }
+      return true;
+    });
+
+    for (i = 0; i < balls.length; i++) {
+      var b = balls[i];
+      if (b.stuck) continue;
+      normBall(b, sp);
+      var steps = Math.max(1, Math.ceil(Math.hypot(b.vx, b.vy) * dt / 5));
+      var sdt = dt / steps;
+      for (var s = 0; s < steps && !b.lost; s++) moveBallOnce(b, sdt, sp);
+      b.trail.push({ x: b.x, y: b.y });
+      if (b.trail.length > 8) b.trail.shift();
+    }
+    balls = balls.filter(function (b) { return !b.lost; });
+    if (balls.length === 0) loseLife();
+  }
+
+  function spawnParts(x, y, c, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 130;
+      parts.push({
+        x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60,
+        life: 0.5, max: 0.5, c: c, sz: Math.random() < 0.3 ? 4 : 3
+      });
+    }
+  }
+  function updateParts(dt) {
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt;
+    }
+    parts = parts.filter(function (p) { return p.life > 0; });
+  }
+  function updateBackdrop(dt) {
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      s.y += s.v * dt;
+      s.tw += dt * 2.2;
+      if (s.y > LH) { s.y = -2; s.x = Math.random() * LW; }
+    }
+  }
+
+  /* ================= 배경 (정지 레이어는 한 번만 그려 캐시) ================= */
+  var bgLayer = null, blobs = [], stars = [];
+  function buildBackdrop() {
+    var sx = canvas.width / LW, sy = canvas.height / LH;
+    var bcv = document.createElement('canvas');
+    bcv.width = canvas.width; bcv.height = canvas.height;
+    var bx = bcv.getContext('2d');
+    bx.setTransform(sx, 0, 0, sy, 0, 0);
+
+    var g0 = bx.createLinearGradient(0, 0, 0, LH);
+    g0.addColorStop(0, '#080822');
+    g0.addColorStop(0.45, '#0a0a28');
+    g0.addColorStop(1, '#05040f');
+    bx.fillStyle = g0;
+    bx.fillRect(0, 0, LW, LH);
+
+    blobs = [
+      { x: LW * 0.18, y: LH * 0.16, r: LW * 0.55, c1: 'rgba(120,70,255,0.22)' },
+      { x: LW * 0.88, y: LH * 0.52, r: LW * 0.58, c1: 'rgba(255,60,160,0.14)' },
+      { x: LW * 0.42, y: LH * 0.94, r: LW * 0.55, c1: 'rgba(0,190,255,0.13)' }
+    ];
+    for (var i = 0; i < blobs.length; i++) {
+      var d = blobs[i];
+      var g = bx.createRadialGradient(d.x, d.y, 4, d.x, d.y, d.r);
+      g.addColorStop(0, d.c1);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      bx.fillStyle = g;
+      bx.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2);
+    }
+    bgLayer = bcv;
+
+    stars = [];
+    for (i = 0; i < 70; i++) {
+      stars.push({
+        x: Math.random() * LW, y: Math.random() * LH,
+        s: Math.random() < 0.22 ? 2 : 1,
+        v: 5 + Math.random() * 15,
+        tw: Math.random() * 6.28,
+        c: ['#ffffff', '#b6b6ff', '#7ce6ff', '#ffd6f0'][i % 4]
+      });
+    }
+  }
+
+  /* ================= 그리기 도구 ================= */
+  function txt(s, x, y, size, color, align, weight) {
+    ctx.font = (weight || 'bold') + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.fillText(s, x + 2, y + 2);
+    ctx.fillStyle = color;
+    ctx.fillText(s, x, y);
+  }
+  function rr(x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+  function drawHeart(x, y, color) {
+    ctx.fillStyle = color;
+    for (var r = 0; r < HEART.length; r++)
+      for (var c = 0; c < 7; c++)
+        if (HEART[r][c] === '1') ctx.fillRect(x + c * 2, y + r * 2, 2, 2);
+  }
+
+  /* ================= 벽돌·아이템·패들·공 ================= */
+  function drawBrick(b) {
+    if (!b.alive) return;
+    var x = b.x, y = b.y, w = b.w, h = b.h;
+    var pal;
+
+    if (b.type === 3) {
+      var g = ctx.createLinearGradient(x, y, x + w, y + h);
+      var off = Math.floor(phase * 5) + b.c;
+      for (var i = 0; i < RAINBOW.length; i++) {
+        g.addColorStop(i / (RAINBOW.length - 1), RAINBOW[(i + off) % RAINBOW.length]);
+      }
+      ctx.globalAlpha = 0.30;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.62)';
+      ctx.fillRect(x, y, w, 3); ctx.fillRect(x, y, 3, h);
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.fillRect(x, y + h - 3, w, 3); ctx.fillRect(x + w - 3, y, 3, h);
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      return;
+    }
+
+    pal = b.type === 2 ? (b.hp > 1 ? SILVER_A : SILVER_B) : COLORS[b.col];
+
+    // 네온 번짐
+    ctx.globalAlpha = 0.38;
+    ctx.fillStyle = pal.glow;
+    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.globalAlpha = 1;
+
+    // 본체
+    ctx.fillStyle = pal.base;
+    ctx.fillRect(x, y, w, h);
+    // 위·왼쪽 하이라이트 (베벨)
+    ctx.fillStyle = pal.hi;
+    ctx.fillRect(x, y, w, 3);
+    ctx.fillRect(x, y, 3, h);
+    // 아래·오른쪽 그림자
+    ctx.fillStyle = pal.lo;
+    ctx.fillRect(x, y + h - 3, w, 3);
+    ctx.fillRect(x + w - 3, y, 3, h);
+    // 안쪽 광택
+    ctx.fillStyle = 'rgba(255,255,255,0.26)';
+    ctx.fillRect(x + 4, y + 4, w - 8, 2);
+    // 외곽선
+    ctx.strokeStyle = 'rgba(0,0,0,0.62)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+    if (b.type === 2) {
+      ctx.fillStyle = b.hp > 1 ? '#5a6474' : '#2c3240';
+      ctx.fillRect(x + 6, y + h / 2 - 1, 2, 2);
+      ctx.fillRect(x + w - 8, y + h / 2 - 1, 2, 2);
+      ctx.fillRect(x + w / 2 - 4, y + h / 2 - 1, 8, 2);
+    }
+  }
+
+  function drawItem(it) {
+    var label = it.t === '1UP' ? '+1' : it.t;
+    var w = 20, h = 14;
+    var x = it.x - w / 2, y = it.y - h / 2;
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = ITEM_COLOR[it.t];
+    ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+    ctx.globalAlpha = 1;
+    rr(x, y, w, h, 4);
+    ctx.fillStyle = ITEM_COLOR[it.t];
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.fillRect(x + 3, y + 2, w - 6, 2);
+    ctx.font = 'bold ' + (label.length > 1 ? 9 : 11) + 'px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#0a0a18';
+    ctx.fillText(label, it.x, it.y + 1);
+  }
+
+  function drawPaddle() {
+    var w = paddle.w, x = paddle.x - w / 2, y = PAD_Y - PAD_H / 2;
+    var wide = wideT > 0;
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = wide ? '#7dff9d' : '#7de9ff';
+    ctx.fillRect(x - 2, y - 2, w + 4, PAD_H + 4);
+    ctx.globalAlpha = 1;
+
+    var g = ctx.createLinearGradient(0, y, 0, y + PAD_H);
+    if (wide) { g.addColorStop(0, '#b6ffcb'); g.addColorStop(0.5, '#38e07a'); g.addColorStop(1, '#12924a'); }
+    else { g.addColorStop(0, '#c8f6ff'); g.addColorStop(0.5, '#55c8ff'); g.addColorStop(1, '#1168a8'); }
+    rr(x, y, w, PAD_H, 5);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillRect(x + 5, y + 2, w - 10, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(x + 4, y + PAD_H - 2, w - 8, 1);
+    ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+    ctx.lineWidth = 1;
+    rr(x + 0.5, y + 0.5, w - 1, PAD_H - 1, 4);
+    ctx.stroke();
+
+    if (laserT > 0) {
+      ctx.fillStyle = '#ffe53b';
+      ctx.fillRect(x + 2, y - 5, 4, 5);
+      ctx.fillRect(x + w - 6, y - 5, 4, 5);
+      ctx.fillStyle = 'rgba(255,229,59,0.35)';
+      ctx.fillRect(x + 1, y - 7, 6, 3);
+      ctx.fillRect(x + w - 7, y - 7, 6, 3);
+    }
+  }
+
+  function drawBall(b) {
+    var i, t;
+    ctx.globalCompositeOperation = 'lighter';
+    for (i = 0; i < b.trail.length; i++) {
+      t = b.trail[i];
+      var k = (i + 1) / b.trail.length;
+      ctx.globalAlpha = 0.05 + 0.20 * k;
+      ctx.fillStyle = '#5ecbff';
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, BALL_R * (0.30 + 0.55 * k), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = '#3fa8ff';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, BALL_R + 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(150,230,255,0.9)';
+    ctx.beginPath();
+    ctx.arc(b.x + 2, b.y + 2, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /* ================= HUD·오버레이 ================= */
+  function drawHUD() {
+    ctx.fillStyle = '#0d0d2c';
+    ctx.fillRect(0, 0, LW, HUD_H);
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.fillRect(0, 0, LW, 1);
+    ctx.fillStyle = '#3a3aa0';
+    ctx.fillRect(0, HUD_H, LW, 3);
+
+    txt('1UP', 12, 14, 11, '#ff5c7a');
+    txt(pad(score), 12, 32, 16, '#ffe53b');
+    txt('HI', LW / 2, 14, 11, '#3bd8ff', 'center');
+    txt(pad(hiScore), LW / 2, 32, 16, '#ffffff', 'center');
+    txt('스테이지 ' + stage + '/' + MAX_STAGE, LW - 12, 14, 12, '#3bff6a', 'right');
+    for (var i = 0; i < lives; i++) drawHeart(LW - 12 - 16 - i * 17, 27, '#ff4b6b');
+  }
+
+  function panel(y, h) {
+    ctx.fillStyle = 'rgba(4,4,16,0.94)';
+    ctx.fillRect(0, y, LW, h);
+    ctx.fillStyle = '#ffd21f';
+    ctx.fillRect(0, y, LW, 2);
+    ctx.fillRect(0, y + h - 2, LW, 2);
+    ctx.fillStyle = 'rgba(255,210,31,0.10)';
+    ctx.fillRect(0, y + 2, LW, 4);
+  }
+  function veil(alpha) {
+    ctx.fillStyle = 'rgba(2,2,10,' + alpha + ')';
+    ctx.fillRect(0, 0, LW, LH);
+  }
+  function blinkOn() { return Math.sin(phase * 4.2) > -0.25; }
+
+  function drawOverlay() {
+    var cx = LW / 2, cy = LH * 0.46;
+
+    if (state === 'menu') {
+      veil(0.62);
+      panel(cy - 150, 300);
+      txt('K E B I R A   A R C A D E', cx, cy - 112, 11, '#9d9dff', 'center');
+      txt('벽돌깨기 90', cx, cy - 62, 42, '#ffd21f', 'center');
+      txt('20 STAGE · 8 PATTERN · 90s', cx, cy - 20, 12, '#3bd8ff', 'center');
+      if (blinkOn()) txt('터치 또는 스페이스로 시작', cx, cy + 34, 16, '#ffffff', 'center');
+      txt('L 와이드 · M 멀티볼 · S 레이저 · +1 생명', cx, cy + 86, 11, '#b9b9e8', 'center');
+      txt('좌우 드래그 · ←/→ · A/D', cx, cy + 112, 11, '#7c7cb8', 'center');
+      return;
+    }
+    if (state === 'paused') {
+      veil(0.55);
+      panel(cy - 62, 124);
+      txt('일시정지', cx, cy - 20, 34, '#3bd8ff', 'center');
+      txt('계속하려면 터치 또는 스페이스', cx, cy + 26, 14, '#ffffff', 'center');
+      return;
+    }
+    if (state === 'over') {
+      veil(0.62);
+      panel(cy - 118, 236);
+      txt('게임 오버', cx, cy - 70, 38, '#ff3b5c', 'center');
+      txt('점수  ' + pad(score), cx, cy - 18, 18, '#ffe53b', 'center');
+      txt('최고 점수  ' + pad(hiScore), cx, cy + 12, 15, '#3bd8ff', 'center');
+      txt('스테이지 ' + stage + '/' + MAX_STAGE, cx, cy + 40, 13, '#c9c9f5', 'center');
+      if (blinkOn()) txt('터치 또는 스페이스로 다시 시작', cx, cy + 82, 14, '#ffffff', 'center');
+      return;
+    }
+    if (state === 'win') {
+      veil(0.62);
+      panel(cy - 118, 236);
+      txt('전 스테이지 클리어!', cx, cy - 70, 30, '#3bff6a', 'center');
+      txt('점수  ' + pad(score), cx, cy - 18, 18, '#ffe53b', 'center');
+      txt('최고 점수  ' + pad(hiScore), cx, cy + 12, 15, '#3bd8ff', 'center');
+      txt('20개 스테이지 완주 · 대단합니다', cx, cy + 42, 13, '#c9c9f5', 'center');
+      if (blinkOn()) txt('터치 또는 스페이스로 다시 시작', cx, cy + 82, 14, '#ffffff', 'center');
+      return;
+    }
+    if (state === 'ready') {
+      if (blinkOn()) txt('터치 또는 스페이스로 발사', cx, PAD_Y + 30, 15, '#ffffff', 'center');
+    }
+  }
+
+  /* ================= 메인 드로우 ================= */
+  function draw() {
+    var sx = canvas.width / LW, sy = canvas.height / LH;
+
+    // 배경 (캐시된 레이어)
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (bgLayer) ctx.drawImage(bgLayer, 0, 0);
+    ctx.setTransform(sx, 0, 0, sy, 0, 0);
+
+    // 별
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      ctx.globalAlpha = 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(s.tw));
+      ctx.fillStyle = s.c;
+      ctx.fillRect(s.x, s.y, s.s, s.s);
+    }
+    ctx.globalAlpha = 1;
+
+    // 아케이드 그리드
+    var gs = 40, off = (phase * 9) % gs;
+    ctx.strokeStyle = 'rgba(96,96,255,0.085)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var gx = 0; gx <= LW; gx += gs) { ctx.moveTo(gx + 0.5, TOP_WALL); ctx.lineTo(gx + 0.5, LH); }
+    for (var gy = TOP_WALL - off; gy <= LH; gy += gs) { ctx.moveTo(0, gy + 0.5); ctx.lineTo(LW, gy + 0.5); }
+    ctx.stroke();
+
+    // HUD + 플레이 영역 테두리
+    drawHUD();
+    ctx.strokeStyle = '#3a3aa0';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, TOP_WALL - 1, LW - 2, LH - TOP_WALL);
+
+    // 벽돌
+    for (i = 0; i < bricks.length; i++) drawBrick(bricks[i]);
+
+    // 아이템
+    for (i = 0; i < items.length; i++) drawItem(items[i]);
+
+    // 레이저
+    for (i = 0; i < lasers.length; i++) {
+      var L = lasers[i];
+      ctx.fillStyle = 'rgba(255,229,59,0.35)';
+      ctx.fillRect(L.x - 2, L.y - 12, 4, 12);
+      ctx.fillStyle = '#fff9b0';
+      ctx.fillRect(L.x - 1, L.y - 10, 2, 10);
+    }
+
+    // 공 + 패들
+    for (i = 0; i < balls.length; i++) drawBall(balls[i]);
+    drawPaddle();
+
+    // 파티클
+    for (i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, p.sz, p.sz);
+    }
+    ctx.globalAlpha = 1;
+
+    // 토스트 (진행 중 화면에서만)
+    if (toastT > 0 && (state === 'playing' || state === 'ready' || state === 'clear')) {
+      var a = Math.min(1, toastT * 3);
+      ctx.globalAlpha = a;
+      txt(toastText, LW / 2, 330, 22, toastColor, 'center');
+      ctx.globalAlpha = 1;
+    }
+
+    drawOverlay();
+  }
+
+  /* ================= 루프 ================= */
+  function frame(now) {
+    var dt = (now - last) / 1000;
+    last = now;
+    if (!isFinite(dt) || dt < 0) dt = 0;
+    dt = Math.min(dt, 0.033);
+    phase += dt;
+
+    updateBackdrop(dt);
+
+    if (state !== 'paused') {
+      if (toastT > 0) toastT -= dt;
+      updateParts(dt);
+    }
+    if (state === 'over' && overT > 0) overT -= dt;
+
+    if (state === 'menu' || state === 'ready' || state === 'playing' || state === 'clear') {
+      updatePaddle(dt);
+    }
+    if ((state === 'menu' || state === 'ready') && balls.length) {
+      for (var i = 0; i < balls.length; i++) {
+        var b = balls[i];
+        if (b.stuck) {
+          b.x = paddle.x;
+          b.y = PAD_Y - PAD_H / 2 - BALL_R;
+          b.trail.length = 0;
+        }
+      }
+    }
+    if (state === 'playing') updateGame(dt);
+    if (state === 'clear') {
+      stageT -= dt;
+      if (stageT <= 0) {
+        if (stage < MAX_STAGE) loadStage(stage + 1);
+        else { state = 'win'; saveHi(); updatePauseBtn(); }
+      }
+    }
+
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= 사운드 (Web Audio) ================= */
+  var AC = null, master = null, soundOn = true, bgmNext = 0, bgmStep = 0;
+  var MEL = [659, 0, 784, 0, 880, 0, 784, 0, 659, 0, 587, 0, 659, 0, 0, 0,
+             523, 0, 659, 0, 784, 0, 880, 0, 784, 0, 659, 0, 587, 0, 0, 0];
+  var BASS = [131, 0, 131, 0, 147, 0, 147, 0, 175, 0, 175, 0, 165, 0, 165, 0,
+              131, 0, 131, 0, 147, 0, 147, 0, 175, 0, 175, 0, 196, 0, 196, 0];
+  var STEP = 0.14;
+
+  function initAudio() {
+    if (!AC) {
+      try {
+        var Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return;
+        AC = new Ctor();
+        master = AC.createGain();
+        master.gain.value = soundOn ? 0.6 : 0;
+        master.connect(AC.destination);
+        bgmNext = AC.currentTime + 0.1;
+        setInterval(bgmSchedule, 50);
+      } catch (e) { AC = null; }
+    }
+    if (AC && AC.state === 'suspended') { AC.resume(); }
+  }
+
+  function tone(f, dur, type, vol, slideTo, when) {
+    if (!AC || !soundOn) return;
+    try {
+      var t = AC.currentTime + (when || 0);
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+
+  function bgmSchedule() {
+    if (!AC) return;
+    if (state === 'paused' || state === 'over' || state === 'win') {
+      bgmNext = AC.currentTime + 0.1;
+      return;
+    }
+    var guard = 0;
+    while (bgmNext < AC.currentTime + 0.25 && guard++ < 16) {
+      var when = Math.max(0, bgmNext - AC.currentTime);
+      var m = MEL[bgmStep % MEL.length], b = BASS[bgmStep % BASS.length];
+      if (m) tone(m, STEP * 0.8, 'square', 0.032, null, when);
+      if (b) tone(b, STEP * 0.9, 'triangle', 0.075, null, when);
+      bgmNext += STEP; bgmStep++;
+    }
+  }
+
+  function sfxPaddle() { tone(330, 0.07, 'square', 0.18, 260); }
+  function sfxWall() { tone(220, 0.04, 'triangle', 0.1); }
+  function sfxBrick(t) {
+    if (t === 3) tone(1320, 0.09, 'square', 0.16, 880);
+    else tone(880 + Math.random() * 300, 0.08, 'square', 0.15, 420);
+  }
+  function sfxSteel() { tone(260, 0.12, 'sawtooth', 0.14, 150); }
+  function sfxLaser() { tone(1200, 0.08, 'square', 0.07, 300); }
+  function sfxItem() { [660, 880, 1320].forEach(function (f, i) { tone(f, 0.09, 'square', 0.15, null, i * 0.06); }); }
+  function sfxLose() { tone(440, 0.5, 'sawtooth', 0.2, 90); }
+  function sfxStart() { tone(523, 0.08, 'square', 0.15); tone(784, 0.12, 'square', 0.15, null, 0.08); }
+  function sfxClear() { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.16, 'square', 0.16, null, i * 0.11); }); }
+
+  /* ================= 입력 ================= */
+  function tap() {
+    initAudio();
+    switch (state) {
+      case 'menu': startGame(); break;
+      case 'over': if (overT <= 0) startGame(); break;
+      case 'win': startGame(); break;
+      case 'ready': launch(); break;
+      case 'paused': state = 'playing'; updatePauseBtn(); break;
+    }
+  }
+  function setTargetFromClientX(clientX) {
+    var r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    var x = (clientX - r.left) * (LW / r.width);
+    paddle.tx = clamp(x, paddle.w / 2, LW - paddle.w / 2);
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    initAudio();
+    pDown = true; pX = e.clientX; pY = e.clientY; pT = performance.now(); pMoved = false;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    setTargetFromClientX(e.clientX);
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse') { setTargetFromClientX(e.clientX); return; }
+    if (!pDown) return;
+    if (Math.abs(e.clientX - pX) + Math.abs(e.clientY - pY) > 10) pMoved = true;
+    setTargetFromClientX(e.clientX);
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('pointerup', function (e) {
+    if (!pDown) return;
+    pDown = false;
+    if (!pMoved && performance.now() - pT < 320) tap();
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('pointercancel', function () { pDown = false; });
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  function setKeys() { keyDir = (keysR ? 1 : 0) - (keysL ? 1 : 0); }
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keysL = true; setKeys(); e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') { keysR = true; setKeys(); e.preventDefault(); }
+    else if (e.code === 'Space' || k === ' ') { e.preventDefault(); if (!e.repeat) tap(); }
+    else if (k === 'p' || k === 'P') { e.preventDefault(); togglePause(); }
+  });
+  window.addEventListener('keyup', function (e) {
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keysL = false;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') keysR = false;
+    setKeys();
+  });
+  window.addEventListener('blur', function () {
+    keysL = false; keysR = false; keyDir = 0;
+    if (state === 'playing') { state = 'paused'; updatePauseBtn(); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && state === 'playing') { state = 'paused'; updatePauseBtn(); }
+  });
+
+  /* ================= 버튼 ================= */
+  var btnSound = $('btnSound'), btnPause = $('btnPause'), btnRestart = $('btnRestart');
+
+  function updatePauseBtn() {
+    btnPause.textContent = (state === 'paused') ? '계속' : '일시정지';
+  }
+  function togglePause() {
+    initAudio();
+    if (state === 'playing') state = 'paused';
+    else if (state === 'paused') state = 'playing';
+    updatePauseBtn();
+  }
+  function updateSoundBtn() {
+    btnSound.textContent = soundOn ? '소리 ON' : '소리 OFF';
+    btnSound.className = soundOn ? 'on' : '';
+  }
+
+  btnPause.addEventListener('click', function (e) { e.currentTarget.blur(); togglePause(); });
+  btnRestart.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    initAudio();
+    startGame();
+  });
+  btnSound.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    initAudio();
+    soundOn = !soundOn;
+    if (master) master.gain.value = soundOn ? 0.6 : 0;
+    if (AC && AC.state === 'suspended' && soundOn) AC.resume();
+    updateSoundBtn();
+  });
+
+  /* ================= 시작 ================= */
+  if (typeof ResizeObserver === 'function') {
+    try { new ResizeObserver(function () { resize(); }).observe(wrap); } catch (e) {}
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
+
+  resize();
+  bricks = makeBricks(1);
+  total = bricks.length;
+  balls = [newBall()];
+  updatePauseBtn();
+  updateSoundBtn();
+  requestAnimationFrame(frame);
+
+  // 디버그용 (콘솔 확인)
+  window.__brick90 = {
+    state: function () { return state; },
+    info: function () {
+      var alive = 0, i;
+      for (i = 0; i < bricks.length; i++) if (bricks[i].alive) alive++;
+      return {
+        state: state, stage: stage, score: score, lives: lives,
+        total: bricks.length, alive: alive, balls: balls.length,
+        paddle: Math.round(paddle.x), paddleW: Math.round(paddle.w),
+        lasers: lasers.length, items: items.length, wide: Math.round(wideT * 10) / 10
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
