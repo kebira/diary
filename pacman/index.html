@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="케비라의 팩맨">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>케비라의 팩맨</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffe14d'/%3E%3Cpath d='M16 16 L32 22 L32 10 Z' fill='%230b1030'/%3E%3C/svg%3E">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#060714}
@@ -32,7 +33,7 @@
   }
   /* ---------- 상단 HUD ---------- */
   #top{
-    flex:0 0 auto;padding:5px 8px 6px;position:relative;z-index:5;
+    flex:0 0 auto;padding:3px 6px 4px;position:relative;z-index:5;
     background:linear-gradient(180deg,#131c4c 0%,#0c1233 100%);
     border-bottom:2px solid #2f4bb8;
     box-shadow:inset 0 1px 0 rgba(140,190,255,.18),0 3px 0 rgba(0,0,0,.5);
@@ -40,25 +41,25 @@
   .brandrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
   .brand{
     display:flex;align-items:center;gap:7px;min-width:0;
-    font-size:clamp(13px,3.7vw,17px);font-weight:900;letter-spacing:.4px;white-space:nowrap;
+    font-size:clamp(14px,4.1vw,18px);font-weight:900;letter-spacing:.4px;white-space:nowrap;
     color:#ffe9a8;text-shadow:0 0 10px rgba(255,214,90,.55),1px 1px 0 #7a2a00;
   }
   .brand .pac{
-    width:14px;height:14px;flex:0 0 auto;border-radius:50%;
+    width:15px;height:15px;flex:0 0 auto;border-radius:50%;
     background:conic-gradient(from -40deg,#ffe14d 0deg 280deg,transparent 280deg 360deg);
     box-shadow:0 0 10px rgba(255,214,60,.9);
   }
-  #hearts{font-size:clamp(15px,4.4vw,20px);letter-spacing:1px;white-space:nowrap;line-height:1;text-shadow:0 0 8px rgba(255,84,112,.6),0 1px 0 #000}
+  #hearts{font-size:clamp(16px,4.7vw,21px);letter-spacing:1px;white-space:nowrap;line-height:1;text-shadow:0 0 8px rgba(255,84,112,.6),0 1px 0 #000}
   #hearts i{font-style:normal;color:#ff5470}
   #hearts s{text-decoration:none;color:#33406e}
-  .statrow{display:flex;align-items:flex-end;gap:clamp(6px,2.6vw,16px);margin-top:3px}
+  .statrow{display:flex;align-items:flex-end;gap:clamp(6px,2.4vw,14px);margin-top:2px}
   .g{display:flex;flex-direction:column;line-height:1;min-width:0}
-  .g .l{font-size:clamp(9px,2.6vw,11px);font-weight:700;letter-spacing:.5px;color:#8fb2ff;margin-bottom:2px;white-space:nowrap}
-  .g b{font-size:clamp(15px,4.3vw,21px);font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff;text-shadow:0 1px 0 #000,0 0 12px rgba(120,170,255,.35)}
+  .g .l{font-size:clamp(10px,2.8vw,12px);font-weight:700;letter-spacing:.5px;color:#8fb2ff;margin-bottom:2px;white-space:nowrap}
+  .g b{font-size:clamp(16px,4.5vw,22px);font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff;text-shadow:0 1px 0 #000,0 0 12px rgba(120,170,255,.35)}
   .g.right{margin-left:auto}
-  #tools{display:flex;gap:5px;margin-top:4px}
+  #tools{display:flex;gap:5px;margin-top:3px}
   #tools button{
-    flex:1 1 0;min-width:0;height:26px;padding:0 4px;
+    flex:1 1 0;min-width:0;height:24px;padding:0 4px;
     display:flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,#25327a,#151d4b);color:#dfe8ff;
     border:1.5px solid #4157b5;border-radius:8px;
@@ -68,8 +69,8 @@
   #tools button:active{transform:translateY(2px);box-shadow:none;background:#3a52c8;color:#fff}
   #hint{display:none;flex:0 0 auto;align-self:center;font-size:11px;color:#8ea2d8;letter-spacing:.2px;white-space:nowrap;padding-right:8px}
   /* ---------- 무대 ---------- */
-  #main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;z-index:1}
-  #wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px}
+  #main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1}
+  #wrap{flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px}
   #cv{
     display:block;background:#060714;border-radius:5px;
     box-shadow:0 0 0 2px #2a3f96,0 0 0 4px #0d1330,0 0 34px rgba(50,110,255,.35),0 14px 30px rgba(0,0,0,.65);
@@ -77,18 +78,19 @@
   }
   #pad{
     flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-    padding:4px 0 calc(8px + env(safe-area-inset-bottom,0px));
+    height:calc(min(42vw,18dvh,156px) + 7px);
+    padding:0 0 env(safe-area-inset-bottom,0px);
   }
   #dpad{
     display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
-    grid-template-areas:". u ." "l . r" ". d .";gap:6px;
-    width:min(44vw,19dvh,168px);aspect-ratio:1;
+    grid-template-areas:". u ." "l . r" ". d .";gap:5px;
+    width:min(42vw,18dvh,156px);aspect-ratio:1;
   }
   .pb{
     display:flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,#26327c,#141b48);
     border:2px solid #4a63d8;border-radius:14px;color:#dce8ff;
-    font-family:inherit;font-size:clamp(15px,4.3vw,24px);line-height:1;
+    font-family:inherit;font-size:clamp(16px,4.6vw,26px);line-height:1;
     box-shadow:0 3px 0 #070a1c,inset 0 1px 0 rgba(160,200,255,.18);
     touch-action:none;cursor:pointer;padding:0;
   }
@@ -101,6 +103,15 @@
     #pad{display:none}
     #hint{display:block}
     #app{max-width:960px}
+  }
+  @media (max-height:700px){
+    #top{padding:2px 6px 3px}
+    .brand{font-size:clamp(12px,3.6vw,15px)}
+    .brandrow{margin-bottom:2px}
+    #tools button{height:22px}
+    #dpad{width:min(37vw,15.5dvh,128px);gap:4px}
+    #pad{height:calc(min(37vw,15.5dvh,128px) + 5px)}
+    .pb{border-radius:11px}
   }
   @media (orientation:landscape) and (max-height:600px){
     #app{max-width:1440px;flex-direction:row;align-items:stretch}
@@ -119,10 +130,10 @@
     .g .l{font-size:9px}
     #tools{flex-direction:column;gap:5px;margin-top:10px;width:100%}
     #tools button{flex:0 0 auto;height:25px;font-size:11px}
-    #main{flex:1;flex-direction:row;align-items:stretch;gap:0}
-    #wrap{flex:1;padding:4px}
-    #pad{flex:0 0 auto;width:clamp(120px,17vw,170px);align-self:center;padding:0 6px 0 0}
-    #dpad{width:min(31vh,146px);gap:5px}
+    #main{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:0}
+    #wrap{flex:0 0 auto;padding:2px}
+    #pad{flex:0 0 auto;width:clamp(116px,16vw,164px);height:auto;align-self:auto;padding:0 4px 0 0}
+    #dpad{width:min(30vh,142px);gap:5px}
     #hint{display:none}
   }
   /* ---------- 배너 ---------- */
@@ -198,7 +209,7 @@
       <div class="g"><span class="l">점수</span><b id="score">0</b></div>
       <div class="g"><span class="l">최고</span><b id="hi">0</b></div>
       <div class="g"><span class="l">스테이지</span><b id="stage">1/20</b></div>
-      <div class="g right"><span class="l">남은 알</span><b id="left">178</b></div>
+      <div class="g right"><span class="l">남은 알</span><b id="left">103</b></div>
     </div>
     <div id="tools">
       <div id="hint">← → ↑ ↓ / WASD 이동 · P 일시정지</div>
@@ -237,35 +248,31 @@
 'use strict';
 
 /* ==================== 미로 ==================== */
-const COLS = 19, ROWS = 25;
+const COLS = 13, ROWS = 19;
+/* 13x19 — 좌우 대칭 · 막다른 길 0 · 중앙 유령의 집(문) · 양옆 터널 */
 const MAZE = [
-  "###################",
-  "#.................#",
-  "#.##.###.#.###.##.#",
-  "#o##.###.#.###.##o#",
-  "#.................#",
-  "#.##.#.#####.#.##.#",
-  "#....#...#...#....#",
-  "####.###.#.###.####",
-  "####.# ..... #.####",
-  "####.####-####.####",
-  "      #GGGGG#      ",
-  "####.#########.####",
-  "####.# ..... #.####",
-  "####.###.#.###.####",
-  "#........#........#",
-  "#.##.###.#.###.##.#",
-  "#.##...........##.#",
-  "#.##.#.#####.#.##.#",
-  "#....#...#...#....#",
-  "####.###.#.###.####",
-  "#........#........#",
-  "#.##.###.#.###.##.#",
-  "#o...#.......#...o#",
-  "#.................#",
-  "###################"
+  "#############",
+  "#o.........o#",
+  "#.##.###.##.#",
+  "#.##.###.##.#",
+  "#...........#",
+  "#.##.#.#.##.#",
+  "#...........#",
+  "###.##-##.###",
+  "###.#GGG#.###",
+  "    #GGG#    ",
+  "###.#####.###",
+  "#...........#",
+  "#.##.#.#.##.#",
+  "#.##.#.#.##.#",
+  "#...........#",
+  "#.##.###.##.#",
+  "#.##.###.##.#",
+  "#o.........o#",
+  "#############"
 ];
-const START_X = 9, START_Y = 12, HOUSE_ROW = 10, DOOR_ROW = 9, EXIT_ROW = 8;
+const CENTER = 6;
+const START_X = 6, START_Y = 11, HOUSE_ROW = 9, DOOR_ROW = 7, EXIT_ROW = 6;
 const DIRV = {up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0}};
 const OPP = {up:'down', down:'up', left:'right', right:'left'};
 const ORDER = ['up','left','down','right'];
@@ -274,7 +281,7 @@ const wrapX = x => ((x % COLS) + COLS) % COLS;
 /* ==================== DOM ==================== */
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-const wrapEl = $('wrap'), padEl = $('pad');
+const wrapEl = $('wrap'), padEl = $('pad'), mainEl = $('main'), topEl = $('top'), appEl = $('app');
 const elScore = $('score'), elHi = $('hi'), elStage = $('stage'), elLeft = $('left'), elHearts = $('hearts');
 const elBanner = $('banner'), elBnT = $('bnT'), elBnS = $('bnS');
 const ov = $('ov'), ovT = $('ovT'), ovS = $('ovS'), ovRow = $('ovRow'), ovB = $('ovB'), ovHint = $('ovHint');
@@ -399,10 +406,10 @@ const SCHEDULE = [
 const P = {cx:START_X, cy:START_Y, off:0, dir:'left', want:'left', stopped:false};
 
 const GHOST_DEF = [
-  {id:0, color:'#ff4b4b', glow:'rgba(255,75,75,.85)', hx:9, hy:EXIT_ROW, house:false, mul:1.00},
-  {id:1, color:'#ff9ad5', glow:'rgba(255,154,213,.8)', hx:9, hy:HOUSE_ROW, house:true, mul:0.98},
-  {id:2, color:'#3ce0e0', glow:'rgba(60,224,224,.8)',  hx:8, hy:HOUSE_ROW, house:true, mul:0.96},
-  {id:3, color:'#ffa73c', glow:'rgba(255,167,60,.8)',  hx:11, hy:HOUSE_ROW, house:true, mul:0.94}
+  {id:0, color:'#ff4b4b', glow:'rgba(255,75,75,.85)', hx:CENTER, hy:EXIT_ROW, house:false, mul:1.00},
+  {id:1, color:'#ff9ad5', glow:'rgba(255,154,213,.8)', hx:CENTER, hy:HOUSE_ROW, house:true, mul:0.98},
+  {id:2, color:'#3ce0e0', glow:'rgba(60,224,224,.8)',  hx:CENTER - 1, hy:HOUSE_ROW, house:true, mul:0.96},
+  {id:3, color:'#ffa73c', glow:'rgba(255,167,60,.8)',  hx:CENTER + 1, hy:HOUSE_ROW, house:true, mul:0.94}
 ];
 let ghosts = [];
 
@@ -495,7 +502,7 @@ function buildLayer(){
     g.beginPath(); g.moveTo(0, y * T + 0.5); g.lineTo(W, y * T + 0.5); g.stroke();
   }
 
-  const pad = T * 0.13;
+  const pad = T * 0.055;
   const isWallCell = (x, y) => {
     if(y < 0 || y >= ROWS) return true;
     return MAZE[y][wrapX(x)] === '#';
@@ -526,20 +533,20 @@ function buildLayer(){
   for(const p of paths) g.stroke(p);
   g.shadowBlur = 0;
   g.strokeStyle = '#2c58dc';
-  g.lineWidth = T * 0.20;
+  g.lineWidth = T * 0.21;
   for(const p of paths) g.stroke(p);
   g.strokeStyle = '#9ecbff';
-  g.lineWidth = T * 0.075;
+  g.lineWidth = T * 0.10;
   for(const p of paths) g.stroke(p);
 
   // 유령의 집 문
   g.strokeStyle = '#ff9ad5';
   g.shadowColor = 'rgba(255,120,200,.9)';
   g.shadowBlur = T * 0.55;
-  g.lineWidth = T * 0.13;
+  g.lineWidth = T * 0.15;
   g.beginPath();
-  g.moveTo(9 * T + T * 0.12, 8 * T + T * 0.52);
-  g.lineTo(10 * T - T * 0.12, 8 * T + T * 0.52);
+  g.moveTo(CENTER * T + T * 0.10, (DOOR_ROW + 1) * T - T * 0.02);
+  g.lineTo((CENTER + 1) * T - T * 0.10, (DOOR_ROW + 1) * T - T * 0.02);
   g.stroke();
   g.shadowBlur = 0;
 
@@ -547,8 +554,12 @@ function buildLayer(){
 }
 
 function fit(){
-  const aw = wrapEl.clientWidth - 8;
-  const ah = wrapEl.clientHeight - 8;
+  const rowLayout = getComputedStyle(mainEl).flexDirection === 'row';
+  const mr = mainEl.getBoundingClientRect();
+  const pr = padEl.getBoundingClientRect();
+  let aw = mr.width - 8;
+  let ah = mr.height - 8;
+  if(rowLayout) aw -= pr.width; else ah -= pr.height;
   T = Math.max(6, Math.floor(Math.min(aw / COLS, ah / ROWS)));
   dpr = Math.min(2, window.devicePixelRatio || 1);
   W = COLS * T; H = ROWS * T;
@@ -824,32 +835,62 @@ function pickGhostDir(g){
 }
 
 function steerTo(g, tx, ty, door){
-  const opts = [];
+  let best = null, bd = Infinity;
   for(const d of ORDER){
-    if(d === OPP[g.dir] && opts.length < 3) continue;
-    if(canGo(g.cx, g.cy, d, door)) opts.push(d);
-  }
-  const usable = opts.length ? opts : ORDER.filter(d => canGo(g.cx, g.cy, d, door));
-  if(!usable.length) return;
-  let best = usable[0], bd = Infinity;
-  for(const d of usable){
+    if(!canGo(g.cx, g.cy, d, door)) continue;
     const v = DIRV[d];
     const nx = wrapX(g.cx + v.x), ny = g.cy + v.y;
     let dx = nx - tx;
     if(dx > COLS / 2) dx -= COLS;
     if(dx < -COLS / 2) dx += COLS;
     const dy = ny - ty;
-    const dd = dx * dx + dy * dy;
+    let dd = dx * dx + dy * dy;
+    if(d === OPP[g.dir]) dd += 6;   // 왔던 칸으로 되돌아가기 최소화(문 통과는 허용)
     if(dd < bd){ bd = dd; best = d; }
   }
-  g.dir = best;
+  if(best) g.dir = best;
+}
+
+/* 유령의 집까지 실제 최단 거리(BFS) — 눈이 되어 돌아갈 때 갈쌍임 없이 확실하게 */
+let houseField = null;
+function buildHouseField(){
+  const d = Array.from({ length: ROWS }, () => new Array(COLS).fill(-1));
+  d[HOUSE_ROW][CENTER] = 0;
+  const q = [[CENTER, HOUSE_ROW]];
+  while(q.length){
+    const [x, y] = q.shift();
+    for(const dir of ORDER){
+      const v = DIRV[dir];
+      const ny = y + v.y;
+      if(ny < 0 || ny >= ROWS) continue;
+      const nx = wrapX(x + v.x);
+      if(MAZE[ny][nx] === '#') continue;
+      if(d[ny][nx] === -1){ d[ny][nx] = d[y][x] + 1; q.push([nx, ny]); }
+    }
+  }
+  houseField = d;
+}
+function steerField(g, field){
+  let best = null, bd = Infinity;
+  for(const d of ORDER){
+    if(!canGo(g.cx, g.cy, d, true)) continue;
+    const v = DIRV[d];
+    const ny = g.cy + v.y;
+    if(ny < 0 || ny >= ROWS) continue;
+    const nx = wrapX(g.cx + v.x);
+    let val = field[ny][nx];
+    if(val < 0) continue;
+    if(d === OPP[g.dir]) val += 0.5;
+    if(val < bd){ bd = val; best = d; }
+  }
+  if(best) g.dir = best;
 }
 
 function updateGhost(g, dt){
   if(g.state === 'house'){
     g.houseT -= dt;
     g.bob += dt * 5;
-    if(g.houseT <= 0){ g.state = 'leaving'; g.dir = (g.cx < 9 ? 'right' : (g.cx > 9 ? 'left' : 'up')); }
+    if(g.houseT <= 0){ g.state = 'leaving'; g.dir = (g.cx < CENTER ? 'right' : (g.cx > CENTER ? 'left' : 'up')); }
     return;
   }
   if(g.state === 'leaving'){
@@ -857,7 +898,7 @@ function updateGhost(g, dt){
     advance(g, sp * dt, {
       door: true,
       onCenter(a){
-        if(a.cx !== 9){ a.dir = a.cx < 9 ? 'right' : 'left'; }
+        if(a.cx !== CENTER){ a.dir = a.cx < CENTER ? 'right' : 'left'; }
         else if(a.cy > EXIT_ROW){ a.dir = 'up'; }
         else { a.state = 'normal'; a.dir = Math.random() < 0.5 ? 'left' : 'right'; a.scared = frightT > 0; }
       }
@@ -869,11 +910,11 @@ function updateGhost(g, dt){
     advance(g, sp * dt, {
       door: true,
       onCenter(a){
-        if(a.cx === 9 && a.cy === HOUSE_ROW){
+        if(a.cx === CENTER && a.cy === HOUSE_ROW){
           a.state = 'house'; a.houseT = 0.7; a.dir = 'up'; a.off = 0; a.bob = 0;
           return;
         }
-        steerTo(a, 9, HOUSE_ROW, true);
+        steerField(a, houseField);
       }
     });
     return;
@@ -891,7 +932,7 @@ function updateGhost(g, dt){
 function checkCollisions(){
   for(const g of ghosts){
     if(g.state !== 'normal') continue;
-    if(actorDist(P, g) < 0.72){
+    if(actorDist(P, g) < 0.78){
       if(frightT > 0 && g.scared){
         eatGhost(g);
       }else{
@@ -1043,11 +1084,11 @@ function drawDots(){
       const px = (x + 0.5) * T, py = (y + 0.5) * T;
       if(v === 1){
         ctx.beginPath();
-        ctx.arc(px, py, Math.max(1.1, T * 0.105), 0, Math.PI * 2);
-        ctx.fillStyle = '#ffe9b0';
+        ctx.arc(px, py, Math.max(1.7, T * 0.135), 0, Math.PI * 2);
+        ctx.fillStyle = '#fff4cb';
         ctx.fill();
       }else{
-        const r = T * (0.24 + 0.035 * pulse);
+        const r = T * (0.31 + 0.04 * pulse);
         ctx.save();
         ctx.shadowColor = 'rgba(255,224,90,.95)';
         ctx.shadowBlur = T * 0.7;
@@ -1083,7 +1124,7 @@ function drawPac(){
     mouth = moving ? (0.06 + 0.26 * Math.abs(Math.sin(pacMouth * 3.2))) * Math.PI : 0.22 * Math.PI;
   }
   if(scale <= 0 || alpha <= 0) return;
-  const r = T * 0.42 * scale;
+  const r = T * 0.44 * scale;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(px, py);
@@ -1097,10 +1138,13 @@ function drawPac(){
   g.addColorStop(0.5, '#ffe14d');
   g.addColorStop(1, '#f2a100');
   ctx.fillStyle = g;
-  ctx.shadowColor = 'rgba(255,214,60,.85)';
-  ctx.shadowBlur = r * 1.3;
+  ctx.shadowColor = 'rgba(255,214,60,.95)';
+  ctx.shadowBlur = r * 1.5;
   ctx.fill();
   ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,246,180,.95)';
+  ctx.lineWidth = Math.max(1, r * 0.11);
+  ctx.stroke();
   // 눈
   ctx.beginPath();
   ctx.arc(r * 0.18, -r * 0.46, Math.max(1, r * 0.13), 0, Math.PI * 2);
@@ -1126,14 +1170,25 @@ function ghostBody(g, x, y, r, bodyColor, glow){
   }
   ctx.closePath();
   const gr = ctx.createLinearGradient(0, -r, 0, r);
-  gr.addColorStop(0, bodyColor);
-  gr.addColorStop(1, shade(bodyColor, -0.32));
+  gr.addColorStop(0, lighten(bodyColor, 0.28));
+  gr.addColorStop(0.55, bodyColor);
+  gr.addColorStop(1, shade(bodyColor, -0.38));
   ctx.fillStyle = gr;
   ctx.shadowColor = glow;
-  ctx.shadowBlur = r * 1.1;
+  ctx.shadowBlur = r * 1.25;
   ctx.fill();
   ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(8,12,34,.75)';
+  ctx.lineWidth = Math.max(1, r * 0.12);
+  ctx.stroke();
   ctx.restore();
+}
+
+function lighten(hex, amt){
+  const h = hex.replace('#', '');
+  const r = parseInt(h.substring(0, 2), 16), g = parseInt(h.substring(2, 4), 16), b = parseInt(h.substring(4, 6), 16);
+  const f = v => Math.max(0, Math.min(255, Math.round(v + (255 - v) * amt)));
+  return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
 }
 
 function shade(hex, amt){
@@ -1148,7 +1203,7 @@ function drawGhost(g){
   const t = tileOf(g);
   px = (t.x + 0.5) * T;
   py = (t.y + 0.5) * T;
-  const r = T * 0.40;
+  const r = T * 0.43;
   if(g.state === 'house'){
     py += Math.sin(g.bob) * T * 0.12;
   }
@@ -1218,7 +1273,7 @@ function drawEyes(r, dir, withWhite){
 function drawFruit(){
   if(!fruit) return;
   const x = (fruit.x + 0.5) * T, y = (fruit.y + 0.5) * T;
-  const r = T * 0.30;
+  const r = T * 0.37;
   const blink = fruit.t > 7 && Math.floor(fruit.t * 6) % 2 === 0;
   ctx.save();
   ctx.globalAlpha = blink ? 0.45 : 1;
@@ -1267,7 +1322,7 @@ function drawPopups(){
   for(const p of popups){
     const k = p.t / p.life;
     ctx.globalAlpha = Math.max(0, 1 - k * k);
-    ctx.font = '900 ' + Math.round(T * 0.52) + 'px "Malgun Gothic","Noto Sans KR",sans-serif';
+    ctx.font = '900 ' + Math.round(T * 0.58) + 'px "Malgun Gothic","Noto Sans KR",sans-serif';
     ctx.lineWidth = Math.max(2, T * 0.10);
     ctx.strokeStyle = 'rgba(4,6,20,.9)';
     const y = p.y - k * T * 1.25;
@@ -1433,6 +1488,7 @@ function loop(ts){
 
 function init(){
   loadHi();
+  buildHouseField();
   buildDots();
   makeGhosts();
   updateHUD();
@@ -1440,7 +1496,7 @@ function init(){
   showOverlay('title');
   window.addEventListener('resize', () => { fit(); });
   window.addEventListener('orientationchange', () => { setTimeout(fit, 260); });
-  if(window.ResizeObserver){ new ResizeObserver(() => fit()).observe(wrapEl); }
+  if(window.ResizeObserver){ new ResizeObserver(() => fit()).observe(mainEl); }
   requestAnimationFrame(loop);
 }
 
