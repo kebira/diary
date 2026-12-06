@@ -1158,6 +1158,10 @@ function drawGhost(g){
 
   if(g.state === 'eyes'){
     ctx.save();
+    ctx.globalAlpha = 0.22;
+    ghostBody(g, px, py, r, g.color, 'rgba(0,0,0,0)');
+    ctx.restore();
+    ctx.save();
     ctx.translate(px, py);
     drawEyes(r, g.dir, true);
     ctx.restore();
