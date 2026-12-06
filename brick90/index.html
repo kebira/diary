@@ -655,16 +655,16 @@
     for (i = 0; i < b.trail.length; i++) {
       t = b.trail[i];
       var k = (i + 1) / b.trail.length;
-      ctx.globalAlpha = 0.05 + 0.20 * k;
+      ctx.globalAlpha = 0.04 + 0.16 * k;
       ctx.fillStyle = '#5ecbff';
       ctx.beginPath();
       ctx.arc(t.x, t.y, BALL_R * (0.30 + 0.55 * k), 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = 0.30;
     ctx.fillStyle = '#3fa8ff';
     ctx.beginPath();
-    ctx.arc(b.x, b.y, BALL_R + 4, 0, Math.PI * 2);
+    ctx.arc(b.x, b.y, BALL_R + 3, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
