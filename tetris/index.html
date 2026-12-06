@@ -3,17 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#eef1f8" />
+  <meta name="theme-color" content="#070816" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="케비라 테트리스" />
   <title>케비라 테트리스</title>
   <style>
     :root {
-      --bg: #eef1f8;
-      --card: #ffffff;
-      --line: #ccd5e6;
-      --ink: #151827;
-      --muted: #5a6379;
-      --brand: #6741f5;
-      --brand-soft: #eae3ff;
+      --bg0: #04050d;
+      --bg1: #0a0e26;
+      --panel: rgba(13, 18, 46, 0.92);
+      --line: #23316b;
+      --ink: #eaf6ff;
+      --muted: #8ea2cf;
+      --cyan: #00f0ff;
+      --pink: #ff2e88;
+      --violet: #b06bff;
+      --accent: #2d8bff;
+      --grid: #2d4fff;
     }
 
     * {
@@ -29,24 +35,36 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      background: radial-gradient(circle at 50% -10%, #fbfcff 0%, #e9eef9 55%, #e3e9f6 100%);
+      background: radial-gradient(ellipse at 50% -10%, #16204d 0%, #070a1c 55%, #04050d 100%);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
     }
 
+    /* CRT 스캔라인 */
+    .crt {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: repeating-linear-gradient(180deg, rgba(160, 210, 255, 0.045) 0 1px, rgba(0, 0, 0, 0) 1px 3px);
+      box-shadow: inset 0 0 130px rgba(0, 0, 0, 0.75);
+    }
+
     .app {
+      position: relative;
       width: 100%;
       max-width: 900px;
       height: 100%;
       height: 100dvh;
       margin: 0 auto;
       padding: 8px 10px 10px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    /* ── top bar ── */
+    /* ── 상단 바 ── */
     .topbar {
       flex: 0 0 auto;
       display: flex;
@@ -62,21 +80,24 @@
       gap: 7px;
       font-size: 17px;
       font-weight: 900;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.2px;
       white-space: nowrap;
+      color: var(--cyan);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.55), 0 0 18px rgba(0, 240, 255, 0.35);
     }
 
     .brand i {
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--brand);
-      box-shadow: 0 0 0 3px var(--brand-soft);
+      background: var(--pink);
+      box-shadow: 0 0 6px var(--pink), 0 0 14px var(--pink);
     }
 
     .brand em {
       font-style: normal;
-      color: var(--brand);
+      color: #ff5fb0;
+      text-shadow: 0 0 8px rgba(255, 46, 136, 0.6), 0 0 18px rgba(255, 46, 136, 0.4);
     }
 
     .top-actions {
@@ -86,25 +107,25 @@
 
     .chip {
       height: 32px;
-      padding: 0 11px;
-      border: 1.5px solid #b9c3d8;
-      border-radius: 10px;
-      background: var(--card);
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 700;
+      padding: 0 10px;
+      border: 1.5px solid rgba(0, 240, 255, 0.55);
+      border-radius: 9px;
+      background: linear-gradient(180deg, #16204a 0%, #0a0f2a 100%);
+      color: #bff0ff;
       font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
       white-space: nowrap;
-      box-shadow: 0 2px 0 #dde3ef;
+      box-shadow: 0 0 9px rgba(0, 240, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .chip:active {
       transform: translateY(1px);
-      box-shadow: none;
-      background: #f2f5fc;
+      background: linear-gradient(180deg, #24336e 0%, #121a3e 100%);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.5);
     }
 
-    /* ── stage ── */
+    /* ── 스테이지 ── */
     .stage {
       flex: 1 1 auto;
       min-height: 0;
@@ -124,71 +145,82 @@
     .stats {
       flex: 1 1 auto;
       display: flex;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
     }
 
     .stat {
       flex: 1 1 0;
       min-width: 0;
-      background: var(--card);
-      border: 1.5px solid var(--line);
+      background: linear-gradient(180deg, #121a3e 0%, #0a0f29 100%);
+      border: 1.5px solid rgba(70, 120, 220, 0.5);
       border-radius: 10px;
-      padding: 2px 4px 3px;
+      padding: 2px 3px 3px;
       text-align: center;
       overflow: hidden;
+      box-shadow: inset 0 0 12px rgba(45, 139, 255, 0.16);
     }
 
     .stat span {
       display: block;
-      font-size: 9.5px;
-      font-weight: 700;
+      font-size: 9px;
+      font-weight: 800;
       color: var(--muted);
-      letter-spacing: -0.2px;
-      line-height: 1.3;
+      letter-spacing: 0.4px;
+      line-height: 1.35;
     }
 
     .stat b {
       display: block;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       line-height: 1.15;
       font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.55);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .next-card {
+    .mini-card {
       flex: 0 0 auto;
-      width: 56px;
-      background: var(--card);
-      border: 1.5px solid var(--line);
+      width: 50px;
+      background: linear-gradient(180deg, #121a3e 0%, #0a0f29 100%);
+      border: 1.5px solid rgba(70, 120, 220, 0.5);
       border-radius: 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1px;
-      padding: 2px;
+      gap: 0;
+      padding: 2px 1px;
+      box-shadow: inset 0 0 12px rgba(45, 139, 255, 0.16);
     }
 
-    .next-card span {
-      font-size: 9.5px;
-      font-weight: 700;
+    .mini-card span {
+      font-size: 9px;
+      font-weight: 800;
       color: var(--muted);
-      line-height: 1.2;
+      line-height: 1.3;
+      letter-spacing: 0.3px;
     }
 
-    #next {
-      display: block;
+    .hold-card {
+      border-color: rgba(176, 107, 255, 0.6);
+      box-shadow: inset 0 0 12px rgba(176, 107, 255, 0.2);
+      touch-action: none;
+    }
+
+    .hold-card:active {
+      background: linear-gradient(180deg, #2a1c56 0%, #150a2e 100%);
     }
 
     .keys {
       display: none;
     }
 
-    /* ── board ── */
+    /* ── 보드 ── */
     .board-wrap {
       flex: 1 1 auto;
       min-height: 0;
@@ -202,25 +234,36 @@
     .board-frame {
       position: relative;
       padding: 3px;
-      background: #ffffff;
-      border: 2px solid #8b98b4;
+      background: #04050e;
+      border: 2px solid rgba(0, 240, 255, 0.6);
       border-radius: 12px;
-      box-shadow: 0 8px 22px rgba(21, 24, 39, 0.13);
       line-height: 0;
       touch-action: none;
+      box-shadow:
+        0 0 16px rgba(0, 240, 255, 0.32),
+        0 0 42px rgba(45, 139, 255, 0.22),
+        inset 0 0 18px rgba(45, 139, 255, 0.18);
     }
 
     #board {
       display: block;
       border-radius: 8px;
-      background: #ffffff;
+      background: #05060f;
+    }
+
+    .scan {
+      position: absolute;
+      inset: 3px;
+      border-radius: 8px;
+      pointer-events: none;
+      background: repeating-linear-gradient(180deg, rgba(180, 230, 255, 0.05) 0 1px, rgba(0, 0, 0, 0) 1px 3px);
     }
 
     .overlay {
       position: absolute;
       inset: 3px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(4, 6, 18, 0.93);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -240,45 +283,49 @@
       font-size: clamp(19px, 5.6vw, 26px);
       font-weight: 900;
       letter-spacing: -0.4px;
-      color: var(--ink);
+      color: #eaf6ff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
     }
 
     .overlay h2 em {
       font-style: normal;
-      color: var(--brand);
+      color: #ff5fb0;
+      text-shadow: 0 0 12px rgba(255, 46, 136, 0.75);
     }
 
     .overlay p {
       margin: 0;
       font-size: 12.5px;
       font-weight: 600;
-      color: var(--muted);
-      max-width: 260px;
+      color: #a9bde8;
+      max-width: 268px;
     }
 
     .overlay .record {
-      color: #c25e00;
+      color: #ffe600;
       font-weight: 800;
+      text-shadow: 0 0 10px rgba(255, 230, 0, 0.65);
     }
 
     .primary-btn {
-      border: none;
+      border: 2px solid rgba(0, 240, 255, 0.75);
       border-radius: 13px;
-      padding: 13px 30px;
-      background: var(--brand);
-      color: #ffffff;
+      padding: 12px 30px;
+      background: linear-gradient(180deg, #1d2d6b 0%, #0d1338 100%);
+      color: #eaf9ff;
       font-family: inherit;
       font-size: 16px;
-      font-weight: 800;
-      box-shadow: 0 5px 14px rgba(103, 65, 245, 0.32);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     .primary-btn:active {
       transform: translateY(1px);
-      box-shadow: 0 2px 8px rgba(103, 65, 245, 0.3);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.65);
     }
 
-    /* ── touch controls ── */
+    /* ── 터치 버튼 ── */
     .controls {
       flex: 0 0 auto;
       display: grid;
@@ -288,10 +335,10 @@
 
     .ctrl {
       height: 52px;
-      border: 2px solid #b9c3d8;
+      border: 2px solid rgba(0, 240, 255, 0.45);
       border-radius: 12px;
-      background: #ffffff;
-      color: var(--ink);
+      background: linear-gradient(180deg, #16204a 0%, #0a0f2a 100%);
+      color: #dff6ff;
       font-family: inherit;
       font-size: 19px;
       font-weight: 800;
@@ -300,42 +347,63 @@
       align-items: center;
       justify-content: center;
       gap: 0;
-      box-shadow: 0 2px 0 #d9e0ee;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       touch-action: none;
     }
 
     .ctrl span {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: -0.2px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #9fb6e6;
+      letter-spacing: 0.2px;
     }
 
     .ctrl:active {
       transform: translateY(1px);
-      background: #f1f4fc;
-      box-shadow: none;
+      background: linear-gradient(180deg, #26377a 0%, #121a3e 100%);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.55);
+    }
+
+    .ctrl-hold {
+      border-color: rgba(176, 107, 255, 0.7);
+      color: #e9d6ff;
+      font-size: 15px;
+      box-shadow: 0 0 10px rgba(176, 107, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .ctrl-hold span {
+      color: #c4a6f2;
+    }
+
+    .ctrl-hold:active {
+      background: linear-gradient(180deg, #2f1f63 0%, #150a2e 100%);
+      box-shadow: 0 0 18px rgba(176, 107, 255, 0.6);
     }
 
     .ctrl-drop {
-      grid-column: 1 / -1;
+      grid-column: 2 / -1;
       height: 44px;
       flex-direction: row;
       gap: 7px;
-      background: var(--brand-soft);
-      border-color: #a992ff;
-      color: #4a22d6;
+      background: linear-gradient(180deg, #43114a 0%, #1b0722 100%);
+      border-color: rgba(255, 46, 136, 0.7);
+      color: #ffd9ea;
       font-size: 15px;
-      box-shadow: 0 2px 0 #d9ccff;
+      box-shadow: 0 0 10px rgba(255, 46, 136, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .ctrl-drop span {
       font-size: 12px;
-      color: #4a22d6;
+      color: #ffb4d4;
       font-weight: 800;
     }
 
-    /* ── desktop / wide ── */
+    .ctrl-drop:active {
+      background: linear-gradient(180deg, #5e1968 0%, #290b33 100%);
+      box-shadow: 0 0 20px rgba(255, 46, 136, 0.65);
+    }
+
+    /* ── 데스크톱 / 와이드 ── */
     @media (min-width: 880px) {
       .app {
         max-width: 800px;
@@ -371,12 +439,8 @@
         order: 0;
         flex-direction: column;
         align-self: center;
-        width: 232px;
+        width: 236px;
         gap: 10px;
-      }
-
-      .stats {
-        flex: 0 0 auto;
       }
 
       .stats {
@@ -392,28 +456,28 @@
         gap: 10px;
         padding: 8px 12px;
         border-radius: 12px;
-        background: var(--card);
       }
 
       .stat span {
         font-size: 12px;
-        letter-spacing: 0;
+        letter-spacing: 0.6px;
       }
 
       .stat b {
         font-size: 22px;
       }
 
-      .next-card {
+      .mini-card {
         width: 100%;
         flex-direction: row;
         justify-content: space-between;
-        padding: 10px 14px;
+        padding: 9px 14px;
         border-radius: 12px;
       }
 
-      .next-card span {
+      .mini-card span {
         font-size: 12px;
+        letter-spacing: 0.6px;
       }
 
       .keys {
@@ -421,19 +485,20 @@
         grid-template-columns: auto 1fr;
         gap: 5px 10px;
         padding: 10px 14px;
-        background: var(--card);
-        border: 1.5px solid var(--line);
+        background: linear-gradient(180deg, #121a3e 0%, #0a0f29 100%);
+        border: 1.5px solid rgba(70, 120, 220, 0.5);
         border-radius: 12px;
         font-size: 11.5px;
         color: var(--muted);
+        box-shadow: inset 0 0 12px rgba(45, 139, 255, 0.16);
       }
 
       .keys kbd {
         font-family: inherit;
         font-weight: 800;
-        color: var(--ink);
-        background: #f1f4fc;
-        border: 1px solid #d5ddeb;
+        color: #dff6ff;
+        background: #182253;
+        border: 1px solid rgba(0, 240, 255, 0.4);
         border-radius: 6px;
         padding: 1px 6px;
         font-size: 11px;
@@ -452,7 +517,7 @@
       }
     }
 
-    @media (max-height: 640px) and (min-width: 880px) {
+    @media (max-height: 700px) and (min-width: 880px) {
       .keys {
         display: none;
       }
@@ -505,13 +570,14 @@
       .board-wrap {
         flex: 1 1 auto;
         width: auto;
+        max-width: 320px;
         height: 100%;
       }
 
       .panel {
         order: 0;
         flex-direction: column;
-        width: 116px;
+        width: 118px;
         align-self: center;
         gap: 4px;
       }
@@ -538,15 +604,15 @@
         font-size: 13px;
       }
 
-      .next-card {
+      .mini-card {
         width: 100%;
         flex-direction: row;
         justify-content: space-between;
-        padding: 3px 7px;
+        padding: 2px 7px;
         border-radius: 8px;
       }
 
-      .next-card span {
+      .mini-card span {
         font-size: 9.5px;
       }
 
@@ -573,14 +639,32 @@
         font-size: 8.5px;
       }
 
+      .ctrl-hold {
+        font-size: 13px;
+      }
+
       .ctrl-drop {
-        grid-column: 1 / -1;
-        height: 34px;
+        grid-column: auto;
+        height: 42px;
         font-size: 12px;
       }
 
       .ctrl-drop span {
-        font-size: 10px;
+        font-size: 9.5px;
+      }
+    }
+
+    @media (max-width: 370px) {
+      .mini-card {
+        width: 44px;
+      }
+
+      .stat b {
+        font-size: 13px;
+      }
+
+      .stat span {
+        font-size: 8.5px;
       }
     }
   </style>
@@ -590,7 +674,7 @@
     <div class="topbar">
       <div class="brand"><i></i><span><em>케비라</em> 테트리스</span></div>
       <div class="top-actions">
-        <button class="chip" id="soundBtn" type="button">🔊 소리</button>
+        <button class="chip" id="soundBtn" type="button">소리 ON</button>
         <button class="chip" id="pauseBtn" type="button">일시정지</button>
       </div>
     </div>
@@ -599,6 +683,7 @@
       <div class="board-wrap" id="boardWrap">
         <div class="board-frame" id="boardFrame">
           <canvas id="board"></canvas>
+          <div class="scan"></div>
           <div class="overlay" id="overlay">
             <h2><em>케비라</em> 테트리스</h2>
             <p id="overlayDesc">블록을 쌓아 줄을 지우세요.</p>
@@ -614,7 +699,11 @@
           <div class="stat"><span>라인</span><b id="lines">0</b></div>
           <div class="stat"><span>최고</span><b id="best">0</b></div>
         </div>
-        <div class="next-card">
+        <div class="mini-card hold-card" id="holdCard" role="button" aria-label="보관 블록">
+          <span>보관</span>
+          <canvas id="hold"></canvas>
+        </div>
+        <div class="mini-card next-card">
           <span>다음</span>
           <canvas id="next"></canvas>
         </div>
@@ -623,6 +712,7 @@
           <kbd>↑</kbd><i>회전</i>
           <kbd>↓</kbd><i>한 칸 내리기</i>
           <kbd>Space</kbd><i>한 번에 내리기</i>
+          <kbd>C / Shift</kbd><i>보관</i>
           <kbd>P</kbd><i>일시정지</i>
         </div>
       </aside>
@@ -633,9 +723,11 @@
       <button class="ctrl" id="btnRotate" type="button">↻<span>회전</span></button>
       <button class="ctrl" id="btnDown" type="button">▼<span>아래</span></button>
       <button class="ctrl" id="btnRight" type="button">▶<span>오른쪽</span></button>
+      <button class="ctrl ctrl-hold" id="btnHold" type="button">보관<span>HOLD</span></button>
       <button class="ctrl ctrl-drop" id="btnDrop" type="button">⤓ <span>한 번에 내리기</span></button>
     </div>
   </div>
+  <div class="crt"></div>
 
   <script>
     (function () {
@@ -646,14 +738,15 @@
       var BEST_KEY = 'kebira-tetris-best';
       var SOUND_KEY = 'kebira-tetris-sound';
 
+      /* 네온 테트로미노 색 */
       var COLORS = {
-        I: { fill: '#22b8cf', stroke: '#0b7285' },
-        O: { fill: '#fcc419', stroke: '#c77700' },
-        T: { fill: '#845ef7', stroke: '#5f3dc4' },
-        S: { fill: '#20c997', stroke: '#0a7d63' },
-        Z: { fill: '#ff6b6b', stroke: '#c92a2a' },
-        J: { fill: '#339af0', stroke: '#1864ab' },
-        L: { fill: '#ff922b', stroke: '#d9480f' }
+        I: '#00f0ff',
+        O: '#ffe600',
+        T: '#c04bff',
+        S: '#39ff14',
+        Z: '#ff2e4d',
+        J: '#2d6bff',
+        L: '#ff8a00'
       };
 
       var SHAPES = {
@@ -669,12 +762,28 @@
       var KEYS = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
       var LINE_SCORE = [0, 100, 300, 500, 800];
 
+      function lighten(hex, f) {
+        var n = parseInt(hex.slice(1), 16);
+        var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f;
+        return 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ')';
+      }
+
+      var LIGHT = {}, DARK = {};
+      for (var ki = 0; ki < KEYS.length; ki++) {
+        LIGHT[KEYS[ki]] = lighten(COLORS[KEYS[ki]], 0.55);
+        DARK[KEYS[ki]] = lighten(COLORS[KEYS[ki]], -0.45);
+      }
+
       var boardCanvas = document.getElementById('board');
       var ctx = boardCanvas.getContext('2d');
       var nextCanvas = document.getElementById('next');
       var nctx = nextCanvas.getContext('2d');
+      var holdCanvas = document.getElementById('hold');
+      var hctx = holdCanvas.getContext('2d');
       var boardWrap = document.getElementById('boardWrap');
       var boardFrame = document.getElementById('boardFrame');
+      var holdCard = document.getElementById('holdCard');
 
       var scoreEl = document.getElementById('score');
       var levelEl = document.getElementById('level');
@@ -689,12 +798,14 @@
 
       var dpr = Math.min(window.devicePixelRatio || 1, 3);
       var cell = 24;
-      var nextW = 46;
-      var nextH = 28;
+      var nextW = 44, nextH = 26;
+      var holdW = 44, holdH = 26;
 
       var grid = [];
       var current = null;
       var nextType = null;
+      var holdType = null;
+      var canHold = true;
       var bag = [];
       var score = 0;
       var lines = 0;
@@ -709,7 +820,13 @@
       var lastTs = 0;
       var rafId = null;
 
-      /* ── best score ── */
+      var particles = [];
+      var flash = 0;
+      var shakeT = 0;
+      var msgText = '';
+      var msgT = 0;
+
+      /* ── 최고 점수 ── */
       try {
         best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
       } catch (err) {
@@ -728,24 +845,24 @@
 
       bestEl.textContent = fmt(best);
 
-      /* ── audio ── */
+      /* ── 사운드 ── */
       var soundOn = true;
       try {
-        var savedSound = window.localStorage.getItem(SOUND_KEY);
-        if (savedSound === '0') soundOn = false;
+        if (window.localStorage.getItem(SOUND_KEY) === '0') soundOn = false;
       } catch (err) { /* 무시 */ }
 
       var audioCtx = null;
       var bgmTimer = null;
       var bgmStep = 0;
+      var bgmNext = 0;
 
-      var BGM_MELODY = [
-        523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
-        523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 0
+      var BGM_MEL = [
+        440.00, 0, 523.25, 0, 659.25, 0, 587.33, 0,
+        523.25, 0, 440.00, 0, 392.00, 0, 440.00, 0
       ];
       var BGM_BASS = [
-        130.81, 0, 0, 0, 196.00, 0, 0, 0,
-        174.61, 0, 0, 0, 196.00, 0, 0, 0
+        110.00, 0, 0, 0, 174.61, 0, 0, 0,
+        130.81, 0, 0, 0, 196.00, 0, 110.00, 0
       ];
 
       function ensureAudio() {
@@ -753,7 +870,12 @@
         if (!audioCtx) {
           var AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
-          audioCtx = new AC();
+          try {
+            audioCtx = new AC();
+          } catch (err) {
+            audioCtx = null;
+            return null;
+          }
         }
         if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
         return audioCtx;
@@ -777,43 +899,57 @@
         osc.stop(t + dur + 0.03);
       }
 
-      function sfxMove() { tone(300, 0.04, 'square', 0.022, 210); }
-      function sfxRotate() { tone(520, 0.06, 'triangle', 0.045, 780); }
-      function sfxLand() { tone(170, 0.12, 'sine', 0.075, 60); }
-      function sfxHard() { tone(240, 0.10, 'sine', 0.085, 55); tone(95, 0.16, 'triangle', 0.05, 40, 0.012); }
-      function sfxDrop() { tone(420, 0.05, 'triangle', 0.03, 300); }
+      function sfxMove() { tone(340, 0.035, 'square', 0.02, 250); }
+      function sfxRotate() { tone(620, 0.055, 'square', 0.035, 940); }
+      function sfxHold() { tone(392, 0.07, 'triangle', 0.06, 660); tone(784, 0.07, 'square', 0.02, 784, 0.05); }
+      function sfxLand() { tone(170, 0.10, 'triangle', 0.055, 80); }
+      function sfxHard() { tone(300, 0.09, 'sawtooth', 0.05, 60); tone(90, 0.14, 'triangle', 0.05, 40, 0.01); }
+      function sfxDrop() { tone(430, 0.04, 'triangle', 0.025, 300); }
       function sfxClear(n) {
-        var notes = [659.25, 880.00, 1174.66, 1567.98];
-        for (var i = 0; i < Math.min(n + 1, 4); i++) tone(notes[i], 0.14, 'triangle', 0.055, notes[i], i * 0.055);
+        var notes = [659.25, 880.00, 1174.66];
+        for (var i = 0; i < Math.min(n + 1, 3); i++) tone(notes[i], 0.13, 'square', 0.04, notes[i], i * 0.05);
+      }
+      function sfxTetris() {
+        var notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        for (var i = 0; i < notes.length; i++) tone(notes[i], 0.15, 'square', 0.045, notes[i], i * 0.055);
       }
       function sfxLevel() {
-        tone(783.99, 0.12, 'triangle', 0.05, 783.99, 0);
-        tone(1046.50, 0.18, 'triangle', 0.05, 1046.50, 0.1);
+        tone(783.99, 0.12, 'square', 0.045, 783.99, 0);
+        tone(1046.50, 0.16, 'square', 0.045, 1046.50, 0.09);
+        tone(1318.51, 0.2, 'square', 0.04, 1318.51, 0.18);
       }
       function sfxOver() {
         var notes = [440, 349.23, 261.63, 174.61];
-        for (var i = 0; i < notes.length; i++) tone(notes[i], 0.22, 'sine', 0.06, notes[i], i * 0.13);
+        for (var i = 0; i < notes.length; i++) tone(notes[i], 0.22, 'sawtooth', 0.05, notes[i] * 0.98, i * 0.13);
       }
-
-      function playBgmStep(i) {
-        if (BGM_MELODY[i]) tone(BGM_MELODY[i], 0.15, 'triangle', 0.026, BGM_MELODY[i]);
-        if (BGM_BASS[i]) tone(BGM_BASS[i], 0.3, 'sine', 0.045, BGM_BASS[i]);
-      }
+      function sfxStart() { tone(523.25, 0.07, 'square', 0.05, 523.25); tone(783.99, 0.09, 'square', 0.05, 783.99, 0.08); }
 
       function bgmTick() {
         bgmTimer = null;
         if (!soundOn || !running || paused) return;
-        playBgmStep(bgmStep % 16);
-        bgmStep++;
-        var stepMs = Math.max(105, 190 - (level - 1) * 9);
-        bgmTimer = window.setTimeout(bgmTick, stepMs);
+        var ac = ensureAudio();
+        if (!ac) return;
+        var bpm = 148 + (level - 1) * 8;
+        var step = 60 / bpm / 2;
+        if (!bgmNext || bgmNext < ac.currentTime - 0.5) bgmNext = ac.currentTime + 0.06;
+        while (bgmNext < ac.currentTime + 0.16) {
+          var i = bgmStep % 16;
+          var lead = (bgmNext - ac.currentTime);
+          if (BGM_MEL[i]) tone(BGM_MEL[i], step * 0.8, 'square', 0.018, null, lead);
+          if (BGM_BASS[i]) tone(BGM_BASS[i], step * 0.9, 'triangle', 0.03, null, lead);
+          bgmNext += step;
+          bgmStep++;
+        }
+        bgmTimer = window.setTimeout(bgmTick, 40);
       }
 
       function startBgm() {
         stopBgm();
         if (!soundOn) return;
+        if (!ensureAudio()) return;
         bgmStep = 0;
-        bgmTimer = window.setTimeout(bgmTick, 120);
+        bgmNext = audioCtx.currentTime + 0.06;
+        bgmTimer = window.setTimeout(bgmTick, 60);
       }
 
       function stopBgm() {
@@ -824,7 +960,7 @@
       }
 
       function updateSoundBtn() {
-        soundBtn.textContent = soundOn ? '🔊 소리' : '🔇 꺼짐';
+        soundBtn.textContent = soundOn ? '소리 ON' : '소리 OFF';
       }
 
       function toggleSound() {
@@ -843,7 +979,7 @@
 
       updateSoundBtn();
 
-      /* ── layout ── */
+      /* ── 레이아웃 ── */
       function bounds(shape) {
         var minR = shape.length, maxR = -1, minC = shape[0].length, maxC = -1;
         for (var r = 0; r < shape.length; r++) {
@@ -859,20 +995,31 @@
         return { r: minR, c: minC, w: maxC - minC + 1, h: maxR - minR + 1 };
       }
 
-      function layoutNext() {
+      function layoutMini() {
         var wide = window.matchMedia('(min-width: 880px)').matches;
-        nextW = wide ? 58 : 44;
+        var land = window.matchMedia('(max-height: 520px) and (min-width: 560px)').matches;
+        nextW = wide ? 58 : 42;
         nextH = wide ? 40 : 26;
+        if (land) { nextW = 40; nextH = 24; }
+        holdW = nextW;
+        holdH = nextH;
+
         nextCanvas.style.width = nextW + 'px';
         nextCanvas.style.height = nextH + 'px';
         nextCanvas.width = Math.round(nextW * dpr);
         nextCanvas.height = Math.round(nextH * dpr);
         nctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        holdCanvas.style.width = holdW + 'px';
+        holdCanvas.style.height = holdH + 'px';
+        holdCanvas.width = Math.round(holdW * dpr);
+        holdCanvas.height = Math.round(holdH * dpr);
+        hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       function layoutBoard() {
         dpr = Math.min(window.devicePixelRatio || 1, 3);
-        layoutNext();
+        layoutMini();
 
         var frameExtra = 10; /* padding 3*2 + border 2*2 */
         var availW = boardWrap.clientWidth - frameExtra;
@@ -893,6 +1040,7 @@
 
         draw();
         drawNext();
+        drawHold();
       }
 
       if (window.ResizeObserver) {
@@ -903,7 +1051,7 @@
         window.setTimeout(layoutBoard, 120);
       });
 
-      /* ── game state ── */
+      /* ── 게임 상태 ── */
       function createGrid() {
         var g = [];
         for (var r = 0; r < ROWS; r++) {
@@ -977,11 +1125,25 @@
         }
       }
 
+      function burst(x, y, hex) {
+        var n = 4;
+        for (var i = 0; i < n; i++) {
+          particles.push({
+            x: x * cell + cell / 2,
+            y: y * cell + cell / 2,
+            vx: (Math.random() - 0.5) * 6.5,
+            vy: (Math.random() - 1.1) * 5.5,
+            life: 620, max: 620,
+            color: hex
+          });
+        }
+      }
+
       function mergePiece() {
         for (var r = 0; r < current.shape.length; r++) {
           for (var c = 0; c < current.shape[r].length; c++) {
             if (current.shape[r][c] && current.y + r >= 0) {
-              grid[current.y + r][current.x + c] = COLORS[current.type];
+              grid[current.y + r][current.x + c] = current.type;
             }
           }
         }
@@ -995,9 +1157,12 @@
             if (!grid[r][c]) { full = false; break; }
           }
           if (full) {
+            for (var c2 = 0; c2 < COLS; c2++) {
+              if (grid[r][c2]) burst(c2, r, COLORS[grid[r][c2]]);
+            }
             grid.splice(r, 1);
             var empty = [];
-            for (var c2 = 0; c2 < COLS; c2++) empty.push(null);
+            for (var c3 = 0; c3 < COLS; c3++) empty.push(null);
             grid.unshift(empty);
             cleared++;
             r++;
@@ -1007,21 +1172,34 @@
           addScore((LINE_SCORE[cleared] || 800) * level);
           lines += cleared;
           linesEl.textContent = fmt(lines);
+          flash = cleared >= 4 ? 0.5 : 0.3;
+          shakeT = cleared >= 4 ? 280 : 130;
+          if (cleared >= 4) {
+            msgText = '테트리스!';
+            msgT = 1200;
+            sfxTetris();
+          } else {
+            sfxClear(cleared);
+          }
           var newLevel = Math.floor(lines / 10) + 1;
           if (newLevel > level) {
             level = newLevel;
             levelEl.textContent = fmt(level);
+            dropInterval = Math.max(90, 800 - (level - 1) * 70);
+            msgText = '레벨 ' + level;
+            msgT = 1000;
             sfxLevel();
           }
-          dropInterval = Math.max(90, 800 - (level - 1) * 70);
-          sfxClear(cleared);
         }
+        return cleared;
       }
 
       function nextTurn() {
+        canHold = true;
         current = spawnPiece(nextType || randomType());
         nextType = randomType();
         drawNext();
+        drawHold();
         if (collides(current, 0, 0)) {
           finishGame();
         }
@@ -1106,12 +1284,32 @@
         if (dropped) addScore(dropped * 2);
         mergePiece();
         sfxHard();
+        shakeT = Math.max(shakeT, 150);
         clearLines();
         nextTurn();
         draw();
       }
 
-      /* ── drawing ── */
+      function doHold() {
+        if (!running || paused || !canHold) return;
+        canHold = false;
+        if (holdType === null) {
+          holdType = current.type;
+          current = spawnPiece(nextType || randomType());
+          nextType = randomType();
+          drawNext();
+        } else {
+          var swap = holdType;
+          holdType = current.type;
+          current = spawnPiece(swap);
+        }
+        sfxHold();
+        drawHold();
+        draw();
+        if (collides(current, 0, 0)) finishGame();
+      }
+
+      /* ── 그리기 ── */
       function roundRectPath(c, x, y, w, h, r) {
         c.beginPath();
         c.moveTo(x + r, y);
@@ -1126,73 +1324,90 @@
         c.closePath();
       }
 
-      function drawBlock(c, px, py, size, color, ghost) {
-        var pad = Math.max(1, size * 0.055);
+      function drawBlock(c, px, py, size, type, ghost, glow) {
+        var hex = COLORS[type];
+        var pad = Math.max(1, size * 0.075);
         var bx = px * size + pad;
         var by = py * size + pad;
         var bw = size - pad * 2;
-        var bh = size - pad * 2;
-        var r = Math.max(2, size * 0.18);
-        var lw = Math.max(1, size * 0.07);
+        var bh = bw;
+        var r = Math.max(2, size * 0.16);
+        var lw = Math.max(1, size * 0.075);
+        var inset = Math.max(1, size * 0.11);
 
-        c.save();
-        roundRectPath(c, bx, by, bw, bh, r);
         if (ghost) {
-          c.globalAlpha = 0.16;
-          c.fillStyle = color.fill;
-          c.fill();
-          c.globalAlpha = 0.42;
-          c.strokeStyle = color.stroke;
-          c.lineWidth = lw;
+          c.save();
+          c.globalAlpha = 0.5;
+          c.strokeStyle = hex;
+          c.lineWidth = Math.max(1, size * 0.08);
+          roundRectPath(c, bx, by, bw, bh, r);
           c.stroke();
           c.restore();
           return;
         }
-        c.fillStyle = color.fill;
-        c.fill();
-        c.strokeStyle = color.stroke;
-        c.lineWidth = lw;
-        c.stroke();
 
-        if (size >= 16) {
-          c.globalAlpha = 0.22;
-          c.strokeStyle = '#ffffff';
-          c.lineWidth = Math.max(1, size * 0.09);
-          c.beginPath();
-          c.moveTo(bx + r * 0.9, by + bh * 0.2);
-          c.lineTo(bx + bw - r * 0.9, by + bh * 0.2);
-          c.stroke();
+        c.save();
+        if (glow) {
+          c.shadowColor = hex;
+          c.shadowBlur = Math.max(5, size * 0.5);
         }
+        c.fillStyle = hex;
+        roundRectPath(c, bx, by, bw, bh, r);
+        c.fill();
+        c.restore();
+
+        /* 네온 베벨 */
+        c.save();
+        c.fillStyle = 'rgba(255,255,255,0.42)';
+        c.fillRect(bx + inset, by + inset, bw - inset * 2, Math.max(1, bh * 0.24));
+        c.fillStyle = 'rgba(0,0,0,0.32)';
+        c.fillRect(bx + inset, by + bh - inset - Math.max(1, bh * 0.18), bw - inset * 2, Math.max(1, bh * 0.18));
+        c.strokeStyle = LIGHT[type];
+        c.lineWidth = lw * 0.8;
+        roundRectPath(c, bx + lw * 0.5, by + lw * 0.5, bw - lw, bh - lw, Math.max(1, r - lw * 0.5));
+        c.stroke();
         c.restore();
       }
 
       function draw() {
         var cssW = cell * COLS;
         var cssH = cell * ROWS;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, cssW, cssH);
-        ctx.fillStyle = '#fbfcff';
-        ctx.fillRect(0, 0, cssW, cssH);
+        ctx.save();
+        if (shakeT > 0) {
+          ctx.translate((Math.random() * 2 - 1) * 3, (Math.random() * 2 - 1) * 3);
+        }
 
-        ctx.strokeStyle = '#e4e9f4';
+        var g = ctx.createLinearGradient(0, 0, 0, cssH);
+        g.addColorStop(0, '#0a1030');
+        g.addColorStop(0.55, '#060a1c');
+        g.addColorStop(1, '#03040c');
+        ctx.fillStyle = g;
+        ctx.fillRect(-12, -12, cssW + 24, cssH + 24);
+
+        ctx.strokeStyle = '#2d4fff';
+        ctx.globalAlpha = 0.17;
         ctx.lineWidth = 1;
+        ctx.beginPath();
         for (var c = 1; c < COLS; c++) {
           var lx = Math.floor(c * cell) + 0.5;
-          ctx.beginPath();
           ctx.moveTo(lx, 0);
           ctx.lineTo(lx, cssH);
-          ctx.stroke();
         }
         for (var r = 1; r < ROWS; r++) {
           var ly = Math.floor(r * cell) + 0.5;
-          ctx.beginPath();
           ctx.moveTo(0, ly);
           ctx.lineTo(cssW, ly);
-          ctx.stroke();
         }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
 
         for (var r2 = 0; r2 < ROWS; r2++) {
           for (var c2 = 0; c2 < COLS; c2++) {
-            if (grid[r2] && grid[r2][c2]) drawBlock(ctx, c2, r2, cell, grid[r2][c2], false);
+            if (grid[r2] && grid[r2][c2]) {
+              drawBlock(ctx, c2, r2, cell, grid[r2][c2], false, false);
+            }
           }
         }
 
@@ -1203,39 +1418,91 @@
             for (var c3 = 0; c3 < current.shape[r3].length; c3++) {
               if (current.shape[r3][c3]) {
                 if (gy + r3 > current.y + r3) {
-                  drawBlock(ctx, current.x + c3, gy + r3, cell, COLORS[current.type], true);
+                  drawBlock(ctx, current.x + c3, gy + r3, cell, current.type, true, false);
                 }
-                drawBlock(ctx, current.x + c3, current.y + r3, cell, COLORS[current.type], false);
+                drawBlock(ctx, current.x + c3, current.y + r3, cell, current.type, false, true);
               }
             }
           }
         }
+
+        for (var p = 0; p < particles.length; p++) {
+          var pt = particles[p];
+          ctx.globalAlpha = Math.max(0, pt.life / pt.max);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x, pt.y, 4, 4);
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+
+        if (msgT > 0) {
+          ctx.globalAlpha = Math.min(1, msgT / 320);
+          ctx.font = '900 ' + Math.max(15, Math.round(cell * 0.95)) + 'px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(msgText, cssW / 2, cssH * 0.38);
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1;
+        }
+
+        if (flash > 0) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(185,235,255,' + flash.toFixed(3) + ')';
+          ctx.fillRect(0, 0, cssW, cssH);
+          ctx.restore();
+        }
+      }
+
+      function drawMini(c, w, h, type, dimmed) {
+        c.clearRect(0, 0, w, h);
+        if (!type) return;
+        var shape = SHAPES[type];
+        var b = bounds(shape);
+        var s = Math.floor(Math.min((w - 4) / b.w, (h - 4) / b.h));
+        s = Math.max(5, s);
+        var ox = (w - b.w * s) / 2;
+        var oy = (h - b.h * s) / 2;
+        c.save();
+        c.globalAlpha = dimmed ? 0.32 : 1;
+        c.translate(ox - b.c * s, oy - b.r * s);
+        for (var r = 0; r < shape.length; r++) {
+          for (var k = 0; k < shape[r].length; k++) {
+            if (shape[r][k]) drawBlock(c, k, r, s, type, false, !dimmed);
+          }
+        }
+        c.restore();
       }
 
       function drawNext() {
-        nctx.clearRect(0, 0, nextW, nextH);
-        if (!nextType) {
-          nctx.fillStyle = '#f4f7fd';
-          nctx.fillRect(0, 0, nextW, nextH);
-          return;
-        }
-        var shape = SHAPES[nextType];
-        var b = bounds(shape);
-        var s = Math.floor(Math.min((nextW - 4) / b.w, (nextH - 4) / b.h));
-        s = Math.max(5, s);
-        var ox = (nextW - b.w * s) / 2;
-        var oy = (nextH - b.h * s) / 2;
-        nctx.save();
-        nctx.translate(ox - b.c * s, oy - b.r * s);
-        for (var r = 0; r < shape.length; r++) {
-          for (var c = 0; c < shape[r].length; c++) {
-            if (shape[r][c]) drawBlock(nctx, c, r, s, COLORS[nextType], false);
-          }
-        }
-        nctx.restore();
+        drawMini(nctx, nextW, nextH, nextType, false);
       }
 
-      /* ── loop ── */
+      function drawHold() {
+        drawMini(hctx, holdW, holdH, holdType, !canHold);
+      }
+
+      /* ── 효과 갱신 ── */
+      function updateFx(dt) {
+        if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+        if (flash > 0) flash = Math.max(0, flash - dt * 0.0029);
+        if (msgT > 0) msgT -= dt;
+        if (!particles.length) return;
+        var next = [];
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          p.x += p.vx * dt / 16;
+          p.y += p.vy * dt / 16;
+          p.vy += 0.24 * dt / 16;
+          p.life -= dt;
+          if (p.life > 0) next.push(p);
+        }
+        particles = next;
+      }
+
+      /* ── 루프 ── */
       function loop(ts) {
         rafId = window.requestAnimationFrame(loop);
         if (!running || paused) {
@@ -1247,14 +1514,21 @@
         lastTs = ts;
         if (dt > 500) dt = 500;
         acc += dt;
+        var stepped = false;
         while (acc >= dropInterval) {
           acc -= dropInterval;
           move(0, 1);
+          stepped = true;
           if (!running) break;
+        }
+        var fx = shakeT > 0 || flash > 0 || msgT > 0 || particles.length > 0;
+        if (fx || stepped) {
+          updateFx(dt);
+          draw();
         }
       }
 
-      /* ── controls ── */
+      /* ── 조작 ── */
       function startGame() {
         if (paused && running) {
           paused = false;
@@ -1276,6 +1550,12 @@
         paused = false;
         gameOver = false;
         bestAtStart = best;
+        holdType = null;
+        canHold = true;
+        particles = [];
+        flash = 0;
+        shakeT = 0;
+        msgT = 0;
         running = true;
         nextType = randomType();
         nextTurn();
@@ -1285,7 +1565,10 @@
         acc = 0;
         lastTs = 0;
         ensureAudio();
-        if (soundOn) startBgm();
+        if (soundOn) {
+          startBgm();
+          sfxStart();
+        }
         if (!rafId) rafId = window.requestAnimationFrame(loop);
         draw();
       }
@@ -1324,7 +1607,7 @@
         toggleSound();
       });
 
-      function bindHold(el, fn, repeatMs) {
+      function bindHoldBtn(el, fn, repeatMs) {
         var holdTimer = null;
         var repTimer = null;
 
@@ -1335,6 +1618,7 @@
 
         el.addEventListener('pointerdown', function (e) {
           if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          if (e.preventDefault) e.preventDefault();
           clearTimers();
           fn();
           if (repeatMs) {
@@ -1350,11 +1634,13 @@
         el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       }
 
-      bindHold(document.getElementById('btnLeft'), function () { if (move(-1, 0)) sfxMove(); }, 85);
-      bindHold(document.getElementById('btnRight'), function () { if (move(1, 0)) sfxMove(); }, 85);
-      bindHold(document.getElementById('btnDown'), function () { if (move(0, 1)) { addScore(1); sfxDrop(); } }, 55);
-      bindHold(document.getElementById('btnRotate'), function () { rotate(1); }, 0);
-      bindHold(document.getElementById('btnDrop'), function () { hardDrop(); }, 0);
+      bindHoldBtn(document.getElementById('btnLeft'), function () { if (move(-1, 0)) sfxMove(); }, 85);
+      bindHoldBtn(document.getElementById('btnRight'), function () { if (move(1, 0)) sfxMove(); }, 85);
+      bindHoldBtn(document.getElementById('btnDown'), function () { if (move(0, 1)) { addScore(1); sfxDrop(); } }, 55);
+      bindHoldBtn(document.getElementById('btnRotate'), function () { rotate(1); }, 0);
+      bindHoldBtn(document.getElementById('btnHold'), function () { doHold(); }, 0);
+      bindHoldBtn(document.getElementById('btnDrop'), function () { hardDrop(); }, 0);
+      bindHoldBtn(holdCard, function () { doHold(); }, 0);
 
       /* 스와이프 / 탭 */
       var swipe = null;
@@ -1421,6 +1707,7 @@
         else if (k === 'ArrowDown' || k === 's' || k === 'S') { if (move(0, 1)) { addScore(1); sfxDrop(); } }
         else if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'x' || k === 'X') rotate(1);
         else if (k === 'z' || k === 'Z') rotate(-1);
+        else if (k === 'c' || k === 'C' || k === 'Shift') doHold();
         else if (k === ' ') hardDrop();
       });
 
@@ -1431,8 +1718,8 @@
       /* 첫 안내 문구 */
       var touchOnly = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
       overlayDesc.innerHTML = touchOnly
-        ? '버튼을 누르거나 화면을 밀어서 조작하세요.<br>탭하면 회전, 위로 밀면 회전, 빠르게 아래로 밀면 한 번에 내립니다.'
-        : '화면을 클릭해 시작하세요.<br>←/→ 이동 · ↑ 회전 · ↓ 내리기 · Space 한 번에 · P 일시정지';
+        ? '버튼으로 조작하거나 화면을 미세요.<br>탭=회전 · 아래로 밀면 한 번에 내리기'
+        : '←/→ 이동 · ↑ 회전 · Space 내리기<br>C 보관 · P 일시정지';
 
       /* 초기화 */
       grid = createGrid();
