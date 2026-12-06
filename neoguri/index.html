@@ -876,6 +876,9 @@ function drawSprite(spr, x, y, flip) {
 function drawPlayer() {
   if (invul > 0 && Math.floor(invul / 4) % 2 === 0) return;
   const x = Math.round(P.x), y = Math.round(P.y);
+  g.globalAlpha = 0.15 + 0.05 * Math.sin(frameNo / 12);
+  g.drawImage(glowSpr, x - 6, y - 5);
+  g.globalAlpha = 1;
   g.fillStyle = 'rgba(0,0,0,.28)';
   g.beginPath(); g.ellipse(x + 6, y + PH + 1, 5, 1.6, 0, 0, Math.PI * 2); g.fill();
   const walking = (inp.left || inp.right) && P.grounded;
