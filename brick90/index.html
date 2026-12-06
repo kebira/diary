@@ -102,9 +102,9 @@
 
   /* ================= 기본 상수 ================= */
   var LW = 480, LH = 640;                 // 논리 해상도 (세로형)
-  var COLS = 10, BW = 42, BH = 20, GAP = 4, BX0 = 12, BY0 = 66;
+  var COLS = 10, BW = 42, BH = 20, GAP = 4, BX0 = 12, BY0 = 96;  // BY0: 천장(TOP_WALL)과 첫 줄 벽돌 사이 40px 통로 확보
   var PAD_Y = LH - 44, PAD_H = 12, PAD_BASE = 84;
-  var BALL_R = 7, MAX_STAGE = 20, MAX_LIVES = 5;
+  var BALL_R = 7, MAX_STAGE = 20, START_LIVES = 5, MAX_LIVES = 8;
   var HUD_H = 52, TOP_WALL = 56;
   var FONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
   var HI_KEY = 'kebira_brick90_hi_v1';
@@ -160,7 +160,7 @@
 
   /* ================= 상태 ================= */
   var state = 'menu';  // menu, ready, playing, paused, clear, over, win
-  var stage = 1, score = 0, lives = 3;
+  var stage = 1, score = 0, lives = START_LIVES;
   var hiScore = loadHi();
   var bricks = [], balls = [], items = [], lasers = [], parts = [];
   var total = 0;
@@ -256,7 +256,7 @@
     toast('스테이지 ' + n, 1.6, '#ffd21f');
   }
   function startGame() {
-    score = 0; lives = 3; overT = 0;
+    score = 0; lives = START_LIVES; overT = 0;
     parts = [];
     loadStage(1);
   }
@@ -692,7 +692,8 @@
     txt('HI', LW / 2, 14, 11, '#3bd8ff', 'center');
     txt(pad(hiScore), LW / 2, 32, 16, '#ffffff', 'center');
     txt('스테이지 ' + stage + '/' + MAX_STAGE, LW - 12, 14, 12, '#3bff6a', 'right');
-    for (var i = 0; i < lives; i++) drawHeart(LW - 12 - 16 - i * 17, 27, '#ff4b6b');
+    var hMax = Math.min(lives, 8);
+    for (var i = 0; i < hMax; i++) drawHeart(LW - 12 - 15 - i * 18, 27, '#ff4b6b');
   }
 
   function panel(y, h) {
@@ -1062,6 +1063,12 @@
         total: bricks.length, alive: alive, balls: balls.length,
         paddle: Math.round(paddle.x), paddleW: Math.round(paddle.w),
         lasers: lasers.length, items: items.length, wide: Math.round(wideT * 10) / 10
+      };
+    },
+    geo: function () {
+      return {
+        topWall: TOP_WALL, by0: BY0, brickH: BH, gap: GAP,
+        corridor: BY0 - TOP_WALL, startLives: START_LIVES, maxLives: MAX_LIVES
       };
     }
   };
