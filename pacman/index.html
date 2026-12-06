@@ -578,10 +578,8 @@ function loadHi(){
   elHi.textContent = hi.toLocaleString('ko-KR');
 }
 function saveHi(){
-  if(score > hi){
-    hi = score;
-    try{ localStorage.setItem(HI_KEY, String(hi)); }catch(e){}
-  }
+  if(score > hi) hi = score;
+  try{ localStorage.setItem(HI_KEY, String(hi)); }catch(e){}
   elHi.textContent = hi.toLocaleString('ko-KR');
 }
 
