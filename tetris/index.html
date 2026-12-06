@@ -457,6 +457,132 @@
         display: none;
       }
     }
+
+    /* ── 짧은 화면(가로 모드) ── */
+    @media (max-height: 520px) and (min-width: 560px) {
+      .app {
+        max-width: none;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: stretch;
+        gap: 10px;
+        padding: 6px 10px;
+      }
+
+      .topbar {
+        grid-column: 1;
+        align-self: center;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 6px;
+        min-height: 0;
+      }
+
+      .brand {
+        font-size: 15px;
+      }
+
+      .top-actions {
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .chip {
+        height: 30px;
+        font-size: 11px;
+        padding: 0 9px;
+      }
+
+      .stage {
+        grid-column: 2;
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .board-wrap {
+        flex: 1 1 auto;
+        width: auto;
+        height: 100%;
+      }
+
+      .panel {
+        order: 0;
+        flex-direction: column;
+        width: 116px;
+        align-self: center;
+        gap: 4px;
+      }
+
+      .stats {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .stat {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 2px 7px;
+        border-radius: 8px;
+      }
+
+      .stat span {
+        font-size: 9.5px;
+      }
+
+      .stat b {
+        font-size: 13px;
+      }
+
+      .next-card {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 3px 7px;
+        border-radius: 8px;
+      }
+
+      .next-card span {
+        font-size: 9.5px;
+      }
+
+      .keys {
+        display: none;
+      }
+
+      .controls {
+        grid-column: 3;
+        align-self: center;
+        grid-template-columns: repeat(2, 62px);
+        grid-auto-rows: 42px;
+        align-content: center;
+        gap: 5px;
+      }
+
+      .ctrl {
+        height: 42px;
+        font-size: 16px;
+        border-radius: 10px;
+      }
+
+      .ctrl span {
+        font-size: 8.5px;
+      }
+
+      .ctrl-drop {
+        grid-column: 1 / -1;
+        height: 34px;
+        font-size: 12px;
+      }
+
+      .ctrl-drop span {
+        font-size: 10px;
+      }
+    }
   </style>
 </head>
 <body>
