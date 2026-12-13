@@ -328,8 +328,16 @@ $('copybar').addEventListener('click', async e => {
   }
 });
 
-const h = (location.hash || '').match(/^#m(\d{1,2})$/);
-render(h && +h[1] >= 1 && +h[1] <= 12 ? +h[1] : 1);
+function monthFromHash(){
+  const h = (location.hash || '').match(/^#m(\d{1,2})$/);
+  const n = h ? +h[1] : 0;
+  return n >= 1 && n <= 12 ? n : 0;
+}
+window.addEventListener('hashchange', () => {
+  const n = monthFromHash();
+  if (n && n !== cur) { render(n); $('detail').scrollIntoView({block:'start'}); }
+});
+render(monthFromHash() || 1);
 </script>
 </body>
 </html>
