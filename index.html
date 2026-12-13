@@ -58,6 +58,14 @@
   .fade{animation:fade .6s ease}
   @keyframes fade{from{opacity:.3}to{opacity:1}}
   .actions{display:flex;justify-content:space-between;gap:8px;margin-top:20px;flex-wrap:wrap}
+  .dashbar{max-width:1100px;margin:0 auto;padding:0 24px 6px}
+  .dashbar a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--sage);border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .dashbar a:hover{box-shadow:0 3px 10px rgba(0,0,0,.08)}
+  .dashbar .ico{font-size:18px;line-height:1}
+  .dashbar .tx{display:block;min-width:0;flex:1}
+  .dashbar .tx b{display:block;font-size:14.5px;font-weight:700;color:var(--sage-d);letter-spacing:-.2px}
+  .dashbar .tx em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}
+  .dashbar .arr{font-size:16px;color:var(--sage);font-weight:700}
 </style>
 </head>
 <body>
@@ -69,6 +77,14 @@
     <button id="logoutBtn" class="hidden">로그아웃</button>
   </div>
 </header>
+
+<nav class="dashbar">
+  <a href="./open-above-prev-2026/">
+    <span class="ico">📊</span>
+    <span class="tx"><b>26년 1~12월물 전일 종가 위 시가 출발 방어·상승 대시보드</b><em>243거래일 · 출발 129일 · 상승 103일(79.8%) · 퍼펙트 67일(51.9%)</em></span>
+    <span class="arr">↗</span>
+  </a>
+</nav>
 
 <!-- 로그인 화면 -->
 <div id="login" class="card" style="max-width:420px;margin:60px auto;text-align:center">
