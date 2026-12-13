@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0e1116" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="케비라 방어 대시보드" />
+<title>케비라 · 26년 1~12월물 전일 종가 위 시가 출발 방어·상승 대시보드</title>
+<meta name="description" content="26년 1월물~12월물 코스피200 선물 243거래일. 시가가 전일 종가 위에서 출발한 129일 중 최종 상승 마감 103일(79.8%), 퍼펙트 방어·상승 67일(51.9%). 월별 차트와 날짜별 상세, 블로그 제목·본문·태그 원터치 복사." />
+<meta property="og:title" content="케비라 · 26년 1~12월물 전일 종가 위 시가 출발 방어·상승" />
+<meta property="og:description" content="243거래일 · 출발 129일 · 최종 상승 마감 103일(79.8%) · 퍼펙트 67일(51.9%)" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1116; --card:#161b22; --card2:#1b2129; --line:#242c38;
+    --ink:#e8eef7; --sub:#9aa7b8; --dim:#7b8798;
+    --gold:#f4c663; --green:#4ade80; --blue:#6db6ff; --red:#ff8a95;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#070a0e}
+  body{color:var(--ink);font-family:"Noto Sans KR","Noto Sans CJK KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:16px;line-height:1.45;word-break:keep-all;-webkit-font-smoothing:antialiased}
+  b,strong{font-weight:900}
+  a{color:var(--blue);text-decoration:none}
+  .num,.amt{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+  .app{max-width:480px;margin:0 auto;min-height:100dvh;
+    background:radial-gradient(125% 42% at 50% 0%,#18222f 0%,var(--bg) 58%,#080b10 100%);
+    padding-bottom:26px}
+  @media (min-width:481px){.app{box-shadow:0 0 0 1px #1c2430,0 24px 60px rgba(0,0,0,.55)}}
+
+  .rainbow{display:flex;height:4px}
+  .rainbow i{flex:1}
+  .rainbow i:nth-child(1){background:#ef4444} .rainbow i:nth-child(2){background:#f59e0b}
+  .rainbow i:nth-child(3){background:#facc15} .rainbow i:nth-child(4){background:#22c55e}
+  .rainbow i:nth-child(5){background:#3b82f6} .rainbow i:nth-child(6){background:#6366f1}
+  .rainbow i:nth-child(7){background:#a855f7}
+
+  .top{display:flex;align-items:center;gap:9px;padding:13px 16px 2px}
+  .kb{flex:0 0 auto;width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(150deg,#6366f1,#a855f7);display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:15px;color:#fff;letter-spacing:-.5px;box-shadow:0 2px 10px rgba(124,58,237,.35)}
+  .top .txt b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.4px;line-height:1.2}
+  .top .txt span{display:block;font-size:11px;color:var(--dim);letter-spacing:.2px;margin-top:1px;font-weight:700}
+
+  .hero{padding:16px 16px 4px}
+  .kicker{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.3px}
+  .hero h1{margin:8px 0 0;font-size:27px;line-height:1.28;font-weight:900;letter-spacing:-.8px}
+  .hero h1 em{font-style:normal;background:linear-gradient(96deg,#f4c663 10%,#4ade80 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .period{margin:9px 0 0;font-size:13px;color:var(--sub);font-weight:700}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px 16px 0}
+  .st{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 12px 10px}
+  .st .k{font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:.1px}
+  .st .v{font-size:29px;font-weight:900;line-height:1.12;letter-spacing:-1px;margin-top:3px}
+  .st .v small{font-size:13px;font-weight:800;letter-spacing:0;color:var(--sub);margin-left:2px}
+  .st .s{font-size:11.5px;font-weight:800;margin-top:2px}
+  .st.gold .v{color:var(--gold)} .st.green .v{color:var(--green)} .st.blue .v{color:var(--blue)}
+
+  .wrap{padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 12px 14px;margin-top:12px}
+  .chead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 9px}
+  .chead b{font-size:15.5px;font-weight:900;letter-spacing:-.3px}
+  .chead span{font-size:11.5px;color:var(--dim);font-weight:700}
+  .rule{margin-top:12px;background:linear-gradient(180deg,#1d2531,#161b22);border:1px solid var(--line);
+    border-radius:13px;padding:11px 13px;font-size:13.5px;color:#cfd8e4;font-weight:700;line-height:1.5}
+  .rule b{color:var(--gold)}
+
+  .chartimg{width:100%;display:block;border-radius:10px;border:1px solid #202836}
+  .cap{margin-top:9px;font-size:11.5px;color:var(--dim);line-height:1.5;font-weight:700}
+
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .sum th{font-size:11px;font-weight:800;color:var(--sub);padding:0 1px 7px;text-align:right;vertical-align:bottom;letter-spacing:-.2px}
+  .sum th:first-child{text-align:left}
+  .sum th:nth-child(2){text-align:right}
+  .sum td{padding:7px 1px;border-top:1px solid #1d2531;text-align:right;vertical-align:middle;font-size:15px;font-weight:800}
+  .sum td.mm{text-align:left;font-size:15px;font-weight:900}
+  .sum td.mm span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:1px;letter-spacing:-.2px}
+  .sum td.days{color:#cfd8e4}
+  .sum td.mm a{color:inherit}
+  .sum .pp b{color:var(--green);font-size:15px}
+  .sum .pp span{display:block;font-size:11px;color:var(--green);font-weight:800;opacity:.9}
+  .sum .uu b{color:var(--blue);font-size:15px}
+  .sum .uu span{display:block;font-size:11px;color:var(--blue);font-weight:800;opacity:.9}
+  .sum td.gold{color:var(--gold);font-size:15px}
+  .sum td.go{text-align:center;font-size:13px;color:var(--dim);font-weight:800}
+  .sum td.go a{color:var(--blue);font-size:15px;font-weight:900;padding:4px 2px;display:inline-block}
+  .sum td.go a.tabjump{color:var(--gold)}
+  .sum tr.tot td{border-top:2px solid #3b4657;background:#1a222d;color:var(--gold)}
+  .sum tr.tot td.mm{color:var(--gold)}
+  .sum tr.tot td.pp b,.sum tr.tot td.uu b{color:var(--gold)}
+  .sum tr.tot td.pp span,.sum tr.tot td.uu span{color:var(--gold);opacity:.85}
+
+  .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:11px}
+  .tab{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--sub);
+    border-radius:10px;padding:9px 0 8px;font-family:inherit;font-size:14.5px;font-weight:900;letter-spacing:-.4px;
+    cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+  .tab.on{background:linear-gradient(180deg,#2a3444,#222b38);color:var(--gold);border-color:#6b5a2a;
+    box-shadow:inset 0 0 0 1px rgba(244,198,99,.25)}
+
+  .mhead{padding:2px 2px 9px}
+  .mhead .t{font-size:16px;font-weight:900;letter-spacing:-.3px}
+  .mhead .p{font-size:11.5px;color:var(--dim);font-weight:700;margin-top:2px}
+  .mhead .c{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .chip{font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 8px;border:1px solid #2b3543;background:#121820}
+  .chip.g{color:var(--green);border-color:#22452f;background:#0f1d16}
+  .chip.b{color:var(--blue);border-color:#1f3a52;background:#0e1822}
+  .chip.y{color:var(--gold);border-color:#4a3d1c;background:#1a1610}
+
+  .det th{font-size:11px;font-weight:800;color:var(--sub);padding:0 1px 7px;text-align:right;letter-spacing:-.2px}
+  .det th:first-child{text-align:left}
+  .det th:last-child{text-align:center}
+  .det td{border-top:1px solid #1d2531;padding:9px 1px;vertical-align:middle;text-align:right}
+  .det td.dt{text-align:left;font-size:14.5px;font-weight:900;letter-spacing:-.4px}
+  .det td.dt em{font-style:normal;font-size:11px;color:var(--dim);font-weight:700;margin-left:1px}
+  .det td.dt span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:1px;letter-spacing:-.2px}
+  .det td.v{font-size:15px;font-weight:900;letter-spacing:-.5px}
+  .det td.v i{display:block;font-style:normal;font-size:10.5px;font-weight:800;margin-top:1px;letter-spacing:-.2px}
+  .det td.r{text-align:center}
+  .det td.r b{display:block;font-size:11px;font-weight:900;letter-spacing:-.3px}
+  .det td.r span{display:block;font-size:9.5px;font-weight:800;margin-top:1px;letter-spacing:-.3px;opacity:.85}
+  .p-c{color:var(--green)} .u-c{color:var(--gold)} .d-c{color:var(--red)}
+  .pos{color:var(--red)} .neg{color:var(--blue)} .zero{color:var(--sub)}
+
+  .detleg{margin-top:9px;font-size:10.5px;color:var(--dim);font-weight:700;line-height:1.55}
+
+  .copybar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
+  .copybar button{appearance:none;font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.3px;
+    color:#0b0f14;background:linear-gradient(180deg,#f7d788,#eab949);border:none;border-radius:11px;
+    padding:13px 2px;cursor:pointer;box-shadow:0 3px 12px rgba(234,185,73,.18)}
+  .copybar button:active{transform:translateY(1px)}
+  .copybar button.ok{background:linear-gradient(180deg,#7ef0a6,#3ec578);color:#04220f}
+  details{margin-top:10px;border-top:1px solid #1d2531;padding-top:8px}
+  summary{font-size:12px;font-weight:800;color:var(--sub);cursor:pointer;padding:3px 0}
+  details pre{white-space:pre-wrap;word-break:break-word;font-family:"Noto Sans KR",monospace;font-size:12px;
+    line-height:1.6;color:#c6d0dd;background:#10161d;border:1px solid #1e2836;border-radius:10px;
+    padding:10px;margin:8px 0 0;max-height:320px;overflow:auto}
+
+  .foot{padding:16px 16px 0;font-size:11px;color:var(--dim);line-height:1.6;font-weight:700}
+  .foot b{color:var(--sub)}
+
+  #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#f4c663;color:#191307;
+    font-size:13.5px;font-weight:900;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;
+    transition:opacity .18s,transform .18s;z-index:99;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="rainbow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <header class="top">
+    <div class="kb">K</div>
+    <div class="txt"><b>케비라</b><span>코스피200 선물 · 전일 종가 위 시가 출발</span></div>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">26년 1월물 ~ 12월물 · 코스피200 선물</div>
+    <h1>전일 종가 위 시가 출발<br><em>방어 · 상승</em> 통계 대시보드</h1>
+    <div class="period num" id="period"></div>
+  </section>
+
+  <section class="stats" id="stats"></section>
+
+  <div class="wrap">
+    <div class="rule">
+      대상은 <b>시가가 전일 종가 위에서 출발한 날</b>뿐입니다. 그날 저가가 전일 종가를 지켰는지(무붕괴)와 종가가 전일 종가 위로 마감했는지를 함께 봅니다.
+    </div>
+
+    <section class="card">
+      <div class="chead"><b>월별 한눈에</b><span>막대 = 출발 일수 · 선 = 비율</span></div>
+      <img class="chartimg" src="chart.png" alt="26년 1~12월물 월별 전일 종가 위 시가 출발 일수와 퍼펙트 방어·상승률·최종 상승 마감률 차트" />
+      <div class="cap">막대는 월별 전일 종가 위 시가 출발 일수(일), 초록 선은 그중 장중 한 번도 전일 종가를 무너뜨리지 않고 상승 마감한 비율(%), 파란 선은 장중 이탈까지 포함해 최종 상승 마감한 비율(%)입니다.</div>
+    </section>
+
+    <section class="card">
+      <div class="chead"><b>1~12월물 전체 요약</b><span>합계 243거래일</span></div>
+      <table class="sum" id="sumtab"></table>
+      <div class="detleg">출발 = 시가 &gt; 전일 종가 일수 · 퍼펙트 = 그중 저가 ≥ 전일 종가 &amp; 상승 마감 · 상승 = 최종 상승 마감(장중 이탈 포함). 오른쪽 ↗ 는 그 월물 시세 대시보드입니다.</div>
+    </section>
+
+    <section class="card" id="detail">
+      <div class="chead"><b>월물별 날짜 상세</b><span>블로그 복사 버튼</span></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="mhead" id="mhead"></div>
+      <table class="det" id="det"></table>
+      <div class="detleg" id="detleg"></div>
+      <div class="copybar" id="copybar">
+        <button data-k="title">제목 복사</button>
+        <button data-k="body">본문 복사</button>
+        <button data-k="tags">태그 복사</button>
+      </div>
+      <details><summary>본문 미리보기</summary><pre id="preview"></pre></details>
+    </section>
+  </div>
+
+  <div class="foot">
+    <b>※ 퍼펙트</b> = 시가 &gt; 전일 종가 &amp; 당일 저가 ≥ 전일 종가 &amp; 종가 &gt; 전일 종가<br>
+    <b>데이터</b> = 1~11월물 각 월 시세 대시보드(시고·시저) 일봉 · 12월물 네이버 금융 선물 일봉(2026.11.13~12.10)<br>
+    <b>케비라 · 헷지 라이브</b>
+  </div>
+</div>
+<div id="toast">복사됨</div>
+
+<script>
+const D = {"total_days":243,"total_gap_up":129,"total_held":67,"total_up":103,"total_held_pct":"51.9","total_up_pct":"79.8","first":"2025.12.12","last":"2026.12.10","months":[{"m":1,"label":"1월물","period":"2025.12.12 ~ 2026.01.08","sp_start":"12.12","sp_end":"01.08","days":17,"gap_up":11,"held":6,"up_close":10,"held_pct":"54.5","up_pct":"90.9","rows":[{"d":"12.17","w":"수","prev":"563.60","o":"566.70","l":"561.70","c":"573.70","g":"+3.10","ld":"-1.90","cd":"+10.10","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"12.19","w":"금","prev":"566.15","o":"573.90","l":"566.85","c":"571.00","g":"+7.75","ld":"+0.70","cd":"+4.85","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"12.22","w":"월","prev":"571.00","o":"580.35","l":"579.60","c":"583.45","g":"+9.35","ld":"+8.60","cd":"+12.45","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"12.23","w":"화","prev":"583.45","o":"584.00","l":"583.95","c":"584.85","g":"+0.55","ld":"+0.50","cd":"+1.40","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"12.24","w":"수","prev":"584.85","o":"589.00","l":"584.20","c":"584.80","g":"+4.15","ld":"-0.65","cd":"-0.05","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"12.26","w":"금","prev":"584.80","o":"587.45","l":"586.20","c":"589.95","g":"+2.65","ld":"+1.40","cd":"+5.15","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"12.29","w":"월","prev":"589.95","o":"595.60","l":"594.55","c":"605.35","g":"+5.65","ld":"+4.60","cd":"+15.40","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"12.30","w":"화","prev":"605.35","o":"605.95","l":"601.90","c":"608.00","g":"+0.60","ld":"-3.45","cd":"+2.65","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"01.02","w":"금","prev":"608.00","o":"608.40","l":"605.10","c":"625.65","g":"+0.40","ld":"-2.90","cd":"+17.65","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"01.05","w":"월","prev":"625.65","o":"634.35","l":"633.40","c":"649.20","g":"+8.70","ld":"+7.75","cd":"+23.55","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"01.07","w":"수","prev":"660.90","o":"667.60","l":"655.45","c":"664.70","g":"+6.70","ld":"-5.45","cd":"+3.80","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"}],"title":"26년 1월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 1월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 11일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 6일(54.5%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 10일(90.9%)입니다.\n(장중 붕괴: 5일 / 45.5%)\n\n기간: 2025.12.12 ~ 2026.01.08 (17거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n12.17(수) 563.60 → 시 566.70(+3.10) / 저 561.70(-1.90) / 종 573.70(+10.10) : 붕괴 후 상승\n12.19(금) 566.15 → 시 573.90(+7.75) / 저 566.85(+0.70) / 종 571.00(+4.85) : 퍼펙트(유지·상승)\n12.22(월) 571.00 → 시 580.35(+9.35) / 저 579.60(+8.60) / 종 583.45(+12.45) : 퍼펙트(유지·상승)\n12.23(화) 583.45 → 시 584.00(+0.55) / 저 583.95(+0.50) / 종 584.85(+1.40) : 퍼펙트(유지·상승)\n12.24(수) 584.85 → 시 589.00(+4.15) / 저 584.20(-0.65) / 종 584.80(-0.05) : 붕괴·하락\n12.26(금) 584.80 → 시 587.45(+2.65) / 저 586.20(+1.40) / 종 589.95(+5.15) : 퍼펙트(유지·상승)\n12.29(월) 589.95 → 시 595.60(+5.65) / 저 594.55(+4.60) / 종 605.35(+15.40) : 퍼펙트(유지·상승)\n12.30(화) 605.35 → 시 605.95(+0.60) / 저 601.90(-3.45) / 종 608.00(+2.65) : 붕괴 후 상승\n01.02(금) 608.00 → 시 608.40(+0.40) / 저 605.10(-2.90) / 종 625.65(+17.65) : 붕괴 후 상승\n01.05(월) 625.65 → 시 634.35(+8.70) / 저 633.40(+7.75) / 종 649.20(+23.55) : 퍼펙트(유지·상승)\n01.07(수) 660.90 → 시 667.60(+6.70) / 저 655.45(-5.45) / 종 664.70(+3.80) : 붕괴 후 상승\n\n■ 해설\n26년 1월물은 전일 종가 위 시가 출발 11일 중 10일(90.9%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 6일(54.5%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/jan-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년1월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/jan-2026/"},{"m":2,"label":"2월물","period":"2026.01.09 ~ 2026.02.12","sp_start":"01.09","sp_end":"02.12","days":25,"gap_up":12,"held":6,"up_close":11,"held_pct":"50.0","up_pct":"91.7","rows":[{"d":"01.12","w":"월","prev":"670.00","o":"679.05","l":"665.70","c":"674.05","g":"+9.05","ld":"-4.30","cd":"+4.05","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"01.13","w":"화","prev":"674.05","o":"680.50","l":"674.25","c":"682.00","g":"+6.45","ld":"+0.20","cd":"+7.95","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"01.16","w":"금","prev":"698.00","o":"702.00","l":"697.55","c":"706.10","g":"+4.00","ld":"-0.45","cd":"+8.10","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"01.22","w":"목","prev":"715.45","o":"731.50","l":"720.20","c":"723.80","g":"+16.05","ld":"+4.75","cd":"+8.35","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"01.23","w":"금","prev":"723.80","o":"728.25","l":"718.60","c":"728.90","g":"+4.45","ld":"-5.20","cd":"+5.10","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"01.26","w":"월","prev":"728.90","o":"729.50","l":"719.00","c":"719.40","g":"+0.60","ld":"-9.90","cd":"-9.50","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"01.27","w":"화","prev":"719.40","o":"721.70","l":"711.55","c":"744.20","g":"+2.30","ld":"-7.85","cd":"+24.80","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"01.28","w":"수","prev":"744.20","o":"755.55","l":"750.65","c":"760.50","g":"+11.35","ld":"+6.45","cd":"+16.30","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"01.29","w":"목","prev":"760.50","o":"770.60","l":"742.85","c":"766.25","g":"+10.10","ld":"-17.65","cd":"+5.75","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"02.03","w":"화","prev":"722.60","o":"749.50","l":"749.15","c":"777.00","g":"+26.90","ld":"+26.55","cd":"+54.40","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"02.09","w":"월","prev":"748.60","o":"780.00","l":"776.50","c":"783.80","g":"+31.40","ld":"+27.90","cd":"+35.20","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"02.12","w":"목","prev":"786.10","o":"802.50","l":"795.80","c":"816.70","g":"+16.40","ld":"+9.70","cd":"+30.60","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"}],"title":"26년 2월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 2월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 12일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 6일(50.0%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 11일(91.7%)입니다.\n(장중 붕괴: 6일 / 50.0%)\n\n기간: 2026.01.09 ~ 2026.02.12 (25거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n01.12(월) 670.00 → 시 679.05(+9.05) / 저 665.70(-4.30) / 종 674.05(+4.05) : 붕괴 후 상승\n01.13(화) 674.05 → 시 680.50(+6.45) / 저 674.25(+0.20) / 종 682.00(+7.95) : 퍼펙트(유지·상승)\n01.16(금) 698.00 → 시 702.00(+4.00) / 저 697.55(-0.45) / 종 706.10(+8.10) : 붕괴 후 상승\n01.22(목) 715.45 → 시 731.50(+16.05) / 저 720.20(+4.75) / 종 723.80(+8.35) : 퍼펙트(유지·상승)\n01.23(금) 723.80 → 시 728.25(+4.45) / 저 718.60(-5.20) / 종 728.90(+5.10) : 붕괴 후 상승\n01.26(월) 728.90 → 시 729.50(+0.60) / 저 719.00(-9.90) / 종 719.40(-9.50) : 붕괴·하락\n01.27(화) 719.40 → 시 721.70(+2.30) / 저 711.55(-7.85) / 종 744.20(+24.80) : 붕괴 후 상승\n01.28(수) 744.20 → 시 755.55(+11.35) / 저 750.65(+6.45) / 종 760.50(+16.30) : 퍼펙트(유지·상승)\n01.29(목) 760.50 → 시 770.60(+10.10) / 저 742.85(-17.65) / 종 766.25(+5.75) : 붕괴 후 상승\n02.03(화) 722.60 → 시 749.50(+26.90) / 저 749.15(+26.55) / 종 777.00(+54.40) : 퍼펙트(유지·상승)\n02.09(월) 748.60 → 시 780.00(+31.40) / 저 776.50(+27.90) / 종 783.80(+35.20) : 퍼펙트(유지·상승)\n02.12(목) 786.10 → 시 802.50(+16.40) / 저 795.80(+9.70) / 종 816.70(+30.60) : 퍼펙트(유지·상승)\n\n■ 해설\n26년 2월물은 전일 종가 위 시가 출발 12일 중 11일(91.7%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 6일(50.0%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/feb-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년2월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/feb-2026/"},{"m":3,"label":"3월물","period":"2026.02.13 ~ 2026.03.12","sp_start":"02.13","sp_end":"03.12","days":16,"gap_up":8,"held":7,"up_close":8,"held_pct":"87.5","up_pct":"100.0","rows":[{"d":"02.19","w":"목","prev":"814.00","o":"834.90","l":"830.20","c":"840.25","g":"+20.90","ld":"+16.20","cd":"+26.25","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"02.20","w":"금","prev":"840.25","o":"842.50","l":"840.45","c":"859.60","g":"+2.25","ld":"+0.20","cd":"+19.35","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"02.23","w":"월","prev":"859.60","o":"877.70","l":"857.35","c":"867.45","g":"+18.10","ld":"-2.25","cd":"+7.85","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"02.25","w":"수","prev":"887.20","o":"900.00","l":"888.65","c":"907.30","g":"+12.80","ld":"+1.45","cd":"+20.10","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"02.26","w":"목","prev":"907.30","o":"915.75","l":"908.55","c":"946.85","g":"+8.45","ld":"+1.25","cd":"+39.55","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"03.05","w":"목","prev":"761.40","o":"822.30","l":"816.35","c":"820.00","g":"+60.90","ld":"+54.95","cd":"+58.60","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"03.10","w":"화","prev":"771.25","o":"825.45","l":"804.55","c":"822.15","g":"+54.20","ld":"+33.30","cd":"+50.90","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"03.11","w":"수","prev":"822.15","o":"845.50","l":"825.35","c":"837.50","g":"+23.35","ld":"+3.20","cd":"+15.35","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"}],"title":"26년 3월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 3월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 8일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 7일(87.5%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 8일(100.0%)입니다.\n(장중 붕괴: 1일 / 12.5%)\n\n기간: 2026.02.13 ~ 2026.03.12 (16거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n02.19(목) 814.00 → 시 834.90(+20.90) / 저 830.20(+16.20) / 종 840.25(+26.25) : 퍼펙트(유지·상승)\n02.20(금) 840.25 → 시 842.50(+2.25) / 저 840.45(+0.20) / 종 859.60(+19.35) : 퍼펙트(유지·상승)\n02.23(월) 859.60 → 시 877.70(+18.10) / 저 857.35(-2.25) / 종 867.45(+7.85) : 붕괴 후 상승\n02.25(수) 887.20 → 시 900.00(+12.80) / 저 888.65(+1.45) / 종 907.30(+20.10) : 퍼펙트(유지·상승)\n02.26(목) 907.30 → 시 915.75(+8.45) / 저 908.55(+1.25) / 종 946.85(+39.55) : 퍼펙트(유지·상승)\n03.05(목) 761.40 → 시 822.30(+60.90) / 저 816.35(+54.95) / 종 820.00(+58.60) : 퍼펙트(유지·상승)\n03.10(화) 771.25 → 시 825.45(+54.20) / 저 804.55(+33.30) / 종 822.15(+50.90) : 퍼펙트(유지·상승)\n03.11(수) 822.15 → 시 845.50(+23.35) / 저 825.35(+3.20) / 종 837.50(+15.35) : 퍼펙트(유지·상승)\n\n■ 해설\n26년 3월물은 전일 종가 위 시가 출발 8일 중 8일(100.0%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 7일(87.5%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/mar-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년3월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/mar-2026/"},{"m":4,"label":"4월물","period":"2026.03.13 ~ 2026.04.09","sp_start":"03.13","sp_end":"04.09","days":20,"gap_up":11,"held":8,"up_close":9,"held_pct":"72.7","up_pct":"81.8","rows":[{"d":"03.17","w":"화","prev":"825.10","o":"852.00","l":"840.20","c":"844.30","g":"+26.90","ld":"+15.10","cd":"+19.20","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"03.18","w":"수","prev":"844.30","o":"861.55","l":"861.00","c":"890.70","g":"+17.25","ld":"+16.70","cd":"+46.40","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"03.20","w":"금","prev":"863.15","o":"874.40","l":"861.05","c":"862.55","g":"+11.25","ld":"-2.10","cd":"-0.60","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"03.24","w":"화","prev":"805.00","o":"844.65","l":"803.90","c":"830.75","g":"+39.65","ld":"-1.10","cd":"+25.75","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"03.25","w":"수","prev":"830.75","o":"841.05","l":"838.65","c":"841.40","g":"+10.30","ld":"+7.90","cd":"+10.65","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.01","w":"수","prev":"749.25","o":"791.55","l":"783.90","c":"812.05","g":"+42.30","ld":"+34.65","cd":"+62.80","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.02","w":"목","prev":"812.05","o":"826.15","l":"765.55","c":"779.45","g":"+14.10","ld":"-46.50","cd":"-32.60","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"04.03","w":"금","prev":"779.45","o":"800.20","l":"791.50","c":"803.45","g":"+20.75","ld":"+12.05","cd":"+24.00","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.06","w":"월","prev":"803.45","o":"805.00","l":"804.45","c":"812.20","g":"+1.55","ld":"+1.00","cd":"+8.75","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.07","w":"화","prev":"812.20","o":"834.05","l":"812.20","c":"824.10","g":"+21.85","ld":"+0.00","cd":"+11.90","gcls":"pos","ldcls":"zero","cdcls":"pos","r":"p"},{"d":"04.08","w":"수","prev":"824.10","o":"879.00","l":"871.10","c":"884.55","g":"+54.90","ld":"+47.00","cd":"+60.45","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"}],"title":"26년 4월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 4월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 11일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 8일(72.7%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 9일(81.8%)입니다.\n(장중 붕괴: 3일 / 27.3%)\n\n기간: 2026.03.13 ~ 2026.04.09 (20거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n03.17(화) 825.10 → 시 852.00(+26.90) / 저 840.20(+15.10) / 종 844.30(+19.20) : 퍼펙트(유지·상승)\n03.18(수) 844.30 → 시 861.55(+17.25) / 저 861.00(+16.70) / 종 890.70(+46.40) : 퍼펙트(유지·상승)\n03.20(금) 863.15 → 시 874.40(+11.25) / 저 861.05(-2.10) / 종 862.55(-0.60) : 붕괴·하락\n03.24(화) 805.00 → 시 844.65(+39.65) / 저 803.90(-1.10) / 종 830.75(+25.75) : 붕괴 후 상승\n03.25(수) 830.75 → 시 841.05(+10.30) / 저 838.65(+7.90) / 종 841.40(+10.65) : 퍼펙트(유지·상승)\n04.01(수) 749.25 → 시 791.55(+42.30) / 저 783.90(+34.65) / 종 812.05(+62.80) : 퍼펙트(유지·상승)\n04.02(목) 812.05 → 시 826.15(+14.10) / 저 765.55(-46.50) / 종 779.45(-32.60) : 붕괴·하락\n04.03(금) 779.45 → 시 800.20(+20.75) / 저 791.50(+12.05) / 종 803.45(+24.00) : 퍼펙트(유지·상승)\n04.06(월) 803.45 → 시 805.00(+1.55) / 저 804.45(+1.00) / 종 812.20(+8.75) : 퍼펙트(유지·상승)\n04.07(화) 812.20 → 시 834.05(+21.85) / 저 812.20(+0.00) / 종 824.10(+11.90) : 퍼펙트(유지·상승)\n04.08(수) 824.10 → 시 879.00(+54.90) / 저 871.10(+47.00) / 종 884.55(+60.45) : 퍼펙트(유지·상승)\n\n■ 해설\n26년 4월물은 전일 종가 위 시가 출발 11일 중 9일(81.8%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 8일(72.7%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/apr-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년4월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/apr-2026/"},{"m":5,"label":"5월물","period":"2026.04.10 ~ 2026.05.14","sp_start":"04.10","sp_end":"05.14","days":23,"gap_up":16,"held":9,"up_close":13,"held_pct":"56.2","up_pct":"81.2","rows":[{"d":"04.14","w":"화","prev":"872.00","o":"900.15","l":"894.85","c":"901.90","g":"+28.15","ld":"+22.85","cd":"+29.90","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.15","w":"수","prev":"901.90","o":"933.10","l":"917.55","c":"924.75","g":"+31.20","ld":"+15.65","cd":"+22.85","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.16","w":"목","prev":"924.75","o":"925.95","l":"925.15","c":"943.80","g":"+1.20","ld":"+0.40","cd":"+19.05","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.17","w":"금","prev":"943.80","o":"945.80","l":"931.40","c":"935.75","g":"+2.00","ld":"-12.40","cd":"-8.05","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"04.20","w":"월","prev":"935.75","o":"936.60","l":"932.70","c":"939.35","g":"+0.85","ld":"-3.05","cd":"+3.60","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"04.21","w":"화","prev":"939.35","o":"952.20","l":"950.60","c":"965.10","g":"+12.85","ld":"+11.25","cd":"+25.75","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.23","w":"목","prev":"967.65","o":"978.55","l":"951.15","c":"979.95","g":"+10.90","ld":"-16.50","cd":"+12.30","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"04.27","w":"월","prev":"973.95","o":"983.20","l":"982.15","c":"996.95","g":"+9.25","ld":"+8.20","cd":"+23.00","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.28","w":"화","prev":"996.95","o":"1005.25","l":"998.50","c":"1001.90","g":"+8.30","ld":"+1.55","cd":"+4.95","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"04.30","w":"목","prev":"1005.25","o":"1011.80","l":"995.90","c":"998.50","g":"+6.55","ld":"-9.35","cd":"-6.75","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"05.04","w":"월","prev":"998.50","o":"1020.60","l":"1016.45","c":"1050.50","g":"+22.10","ld":"+17.95","cd":"+52.00","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"05.06","w":"수","prev":"1050.50","o":"1119.45","l":"1102.55","c":"1131.70","g":"+68.95","ld":"+52.05","cd":"+81.20","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"05.07","w":"목","prev":"1131.70","o":"1170.95","l":"1113.20","c":"1158.70","g":"+39.25","ld":"-18.50","cd":"+27.00","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"05.11","w":"월","prev":"1153.25","o":"1206.05","l":"1194.80","c":"1214.25","g":"+52.80","ld":"+41.55","cd":"+61.00","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"05.12","w":"화","prev":"1214.25","o":"1243.00","l":"1152.05","c":"1186.00","g":"+28.75","ld":"-62.20","cd":"-28.25","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"05.14","w":"목","prev":"1222.25","o":"1229.25","l":"1221.45","c":"1245.50","g":"+7.00","ld":"-0.80","cd":"+23.25","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"}],"title":"26년 5월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 5월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 16일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 9일(56.2%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 13일(81.2%)입니다.\n(장중 붕괴: 7일 / 43.8%)\n\n기간: 2026.04.10 ~ 2026.05.14 (23거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n04.14(화) 872.00 → 시 900.15(+28.15) / 저 894.85(+22.85) / 종 901.90(+29.90) : 퍼펙트(유지·상승)\n04.15(수) 901.90 → 시 933.10(+31.20) / 저 917.55(+15.65) / 종 924.75(+22.85) : 퍼펙트(유지·상승)\n04.16(목) 924.75 → 시 925.95(+1.20) / 저 925.15(+0.40) / 종 943.80(+19.05) : 퍼펙트(유지·상승)\n04.17(금) 943.80 → 시 945.80(+2.00) / 저 931.40(-12.40) / 종 935.75(-8.05) : 붕괴·하락\n04.20(월) 935.75 → 시 936.60(+0.85) / 저 932.70(-3.05) / 종 939.35(+3.60) : 붕괴 후 상승\n04.21(화) 939.35 → 시 952.20(+12.85) / 저 950.60(+11.25) / 종 965.10(+25.75) : 퍼펙트(유지·상승)\n04.23(목) 967.65 → 시 978.55(+10.90) / 저 951.15(-16.50) / 종 979.95(+12.30) : 붕괴 후 상승\n04.27(월) 973.95 → 시 983.20(+9.25) / 저 982.15(+8.20) / 종 996.95(+23.00) : 퍼펙트(유지·상승)\n04.28(화) 996.95 → 시 1005.25(+8.30) / 저 998.50(+1.55) / 종 1001.90(+4.95) : 퍼펙트(유지·상승)\n04.30(목) 1005.25 → 시 1011.80(+6.55) / 저 995.90(-9.35) / 종 998.50(-6.75) : 붕괴·하락\n05.04(월) 998.50 → 시 1020.60(+22.10) / 저 1016.45(+17.95) / 종 1050.50(+52.00) : 퍼펙트(유지·상승)\n05.06(수) 1050.50 → 시 1119.45(+68.95) / 저 1102.55(+52.05) / 종 1131.70(+81.20) : 퍼펙트(유지·상승)\n05.07(목) 1131.70 → 시 1170.95(+39.25) / 저 1113.20(-18.50) / 종 1158.70(+27.00) : 붕괴 후 상승\n05.11(월) 1153.25 → 시 1206.05(+52.80) / 저 1194.80(+41.55) / 종 1214.25(+61.00) : 퍼펙트(유지·상승)\n05.12(화) 1214.25 → 시 1243.00(+28.75) / 저 1152.05(-62.20) / 종 1186.00(-28.25) : 붕괴·하락\n05.14(목) 1222.25 → 시 1229.25(+7.00) / 저 1221.45(-0.80) / 종 1245.50(+23.25) : 붕괴 후 상승\n\n■ 해설\n26년 5월물은 전일 종가 위 시가 출발 16일 중 13일(81.2%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 9일(56.2%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/may-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년5월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/may-2026/"},{"m":6,"label":"6월물","period":"2026.05.15 ~ 2026.06.11","sp_start":"05.15","sp_end":"06.11","days":18,"gap_up":9,"held":5,"up_close":7,"held_pct":"55.6","up_pct":"77.8","rows":[{"d":"05.20","w":"수","prev":"1137.00","o":"1144.70","l":"1100.00","c":"1125.95","g":"+7.70","ld":"-37.00","cd":"-11.05","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"05.21","w":"목","prev":"1125.95","o":"1172.70","l":"1170.10","c":"1228.00","g":"+46.75","ld":"+44.15","cd":"+102.05","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"05.22","w":"금","prev":"1228.00","o":"1236.30","l":"1216.30","c":"1228.15","g":"+8.30","ld":"-11.70","cd":"+0.15","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"05.26","w":"화","prev":"1228.15","o":"1254.05","l":"1254.00","c":"1267.40","g":"+25.90","ld":"+25.85","cd":"+39.25","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"05.27","w":"수","prev":"1267.40","o":"1332.30","l":"1299.50","c":"1302.70","g":"+64.90","ld":"+32.10","cd":"+35.30","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"05.29","w":"금","prev":"1294.25","o":"1338.50","l":"1315.60","c":"1350.00","g":"+44.25","ld":"+21.35","cd":"+55.75","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"06.01","w":"월","prev":"1350.00","o":"1355.95","l":"1343.95","c":"1417.70","g":"+5.95","ld":"-6.05","cd":"+67.70","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"06.02","w":"화","prev":"1417.70","o":"1432.90","l":"1360.00","c":"1409.95","g":"+15.20","ld":"-57.70","cd":"-7.75","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"06.09","w":"화","prev":"1178.25","o":"1242.80","l":"1206.80","c":"1287.80","g":"+64.55","ld":"+28.55","cd":"+109.55","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"}],"title":"26년 6월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 6월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 9일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 5일(55.6%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 7일(77.8%)입니다.\n(장중 붕괴: 4일 / 44.4%)\n\n기간: 2026.05.15 ~ 2026.06.11 (18거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n05.20(수) 1137.00 → 시 1144.70(+7.70) / 저 1100.00(-37.00) / 종 1125.95(-11.05) : 붕괴·하락\n05.21(목) 1125.95 → 시 1172.70(+46.75) / 저 1170.10(+44.15) / 종 1228.00(+102.05) : 퍼펙트(유지·상승)\n05.22(금) 1228.00 → 시 1236.30(+8.30) / 저 1216.30(-11.70) / 종 1228.15(+0.15) : 붕괴 후 상승\n05.26(화) 1228.15 → 시 1254.05(+25.90) / 저 1254.00(+25.85) / 종 1267.40(+39.25) : 퍼펙트(유지·상승)\n05.27(수) 1267.40 → 시 1332.30(+64.90) / 저 1299.50(+32.10) / 종 1302.70(+35.30) : 퍼펙트(유지·상승)\n05.29(금) 1294.25 → 시 1338.50(+44.25) / 저 1315.60(+21.35) / 종 1350.00(+55.75) : 퍼펙트(유지·상승)\n06.01(월) 1350.00 → 시 1355.95(+5.95) / 저 1343.95(-6.05) / 종 1417.70(+67.70) : 붕괴 후 상승\n06.02(화) 1417.70 → 시 1432.90(+15.20) / 저 1360.00(-57.70) / 종 1409.95(-7.75) : 붕괴·하락\n06.09(화) 1178.25 → 시 1242.80(+64.55) / 저 1206.80(+28.55) / 종 1287.80(+109.55) : 퍼펙트(유지·상승)\n\n■ 해설\n26년 6월물은 전일 종가 위 시가 출발 9일 중 7일(77.8%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 5일(55.6%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/jun-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년6월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/jun-2026/"},{"m":7,"label":"7월물","period":"2026.06.12 ~ 2026.07.09","sp_start":"06.12","sp_end":"07.09","days":20,"gap_up":11,"held":2,"up_close":8,"held_pct":"18.2","up_pct":"72.7","rows":[{"d":"06.15","w":"월","prev":"1299.85","o":"1371.00","l":"1361.00","c":"1376.00","g":"+71.15","ld":"+61.15","cd":"+76.15","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"06.16","w":"화","prev":"1376.00","o":"1405.00","l":"1374.35","c":"1403.10","g":"+29.00","ld":"-1.65","cd":"+27.10","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"06.18","w":"목","prev":"1428.85","o":"1438.00","l":"1422.90","c":"1470.10","g":"+9.15","ld":"-5.95","cd":"+41.25","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"06.19","w":"금","prev":"1470.10","o":"1524.00","l":"1440.20","c":"1475.50","g":"+53.90","ld":"-29.90","cd":"+5.40","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"06.23","w":"화","prev":"1490.50","o":"1504.70","l":"1324.20","c":"1340.40","g":"+14.20","ld":"-166.30","cd":"-150.10","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"06.24","w":"수","prev":"1340.40","o":"1343.50","l":"1311.25","c":"1381.85","g":"+3.10","ld":"-29.15","cd":"+41.45","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"06.25","w":"목","prev":"1381.85","o":"1475.40","l":"1437.05","c":"1461.60","g":"+93.55","ld":"+55.20","cd":"+79.75","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"06.30","w":"화","prev":"1366.50","o":"1373.75","l":"1334.45","c":"1385.00","g":"+7.25","ld":"-32.05","cd":"+18.50","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"07.01","w":"수","prev":"1385.00","o":"1398.55","l":"1317.45","c":"1343.25","g":"+13.55","ld":"-67.55","cd":"-41.75","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"07.06","w":"월","prev":"1312.35","o":"1329.10","l":"1262.10","c":"1303.95","g":"+16.75","ld":"-50.25","cd":"-8.40","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"07.09","w":"목","prev":"1169.55","o":"1204.20","l":"1142.00","c":"1179.55","g":"+34.65","ld":"-27.55","cd":"+10.00","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"}],"title":"26년 7월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 7월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 11일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 2일(18.2%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 8일(72.7%)입니다.\n(장중 붕괴: 9일 / 81.8%)\n\n기간: 2026.06.12 ~ 2026.07.09 (20거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n06.15(월) 1299.85 → 시 1371.00(+71.15) / 저 1361.00(+61.15) / 종 1376.00(+76.15) : 퍼펙트(유지·상승)\n06.16(화) 1376.00 → 시 1405.00(+29.00) / 저 1374.35(-1.65) / 종 1403.10(+27.10) : 붕괴 후 상승\n06.18(목) 1428.85 → 시 1438.00(+9.15) / 저 1422.90(-5.95) / 종 1470.10(+41.25) : 붕괴 후 상승\n06.19(금) 1470.10 → 시 1524.00(+53.90) / 저 1440.20(-29.90) / 종 1475.50(+5.40) : 붕괴 후 상승\n06.23(화) 1490.50 → 시 1504.70(+14.20) / 저 1324.20(-166.30) / 종 1340.40(-150.10) : 붕괴·하락\n06.24(수) 1340.40 → 시 1343.50(+3.10) / 저 1311.25(-29.15) / 종 1381.85(+41.45) : 붕괴 후 상승\n06.25(목) 1381.85 → 시 1475.40(+93.55) / 저 1437.05(+55.20) / 종 1461.60(+79.75) : 퍼펙트(유지·상승)\n06.30(화) 1366.50 → 시 1373.75(+7.25) / 저 1334.45(-32.05) / 종 1385.00(+18.50) : 붕괴 후 상승\n07.01(수) 1385.00 → 시 1398.55(+13.55) / 저 1317.45(-67.55) / 종 1343.25(-41.75) : 붕괴·하락\n07.06(월) 1312.35 → 시 1329.10(+16.75) / 저 1262.10(-50.25) / 종 1303.95(-8.40) : 붕괴·하락\n07.09(목) 1169.55 → 시 1204.20(+34.65) / 저 1142.00(-27.55) / 종 1179.55(+10.00) : 붕괴 후 상승\n\n■ 해설\n26년 7월물은 전일 종가 위 시가 출발 11일 중 8일(72.7%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 2일(18.2%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/jul-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년7월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/jul-2026/"},{"m":8,"label":"8월물","period":"2026.07.10 ~ 2026.08.13","sp_start":"07.10","sp_end":"08.13","days":24,"gap_up":12,"held":6,"up_close":10,"held_pct":"50.0","up_pct":"83.3","rows":[{"d":"07.15","w":"수","prev":"1105.00","o":"1170.00","l":"1159.10","c":"1171.00","g":"+65.00","ld":"+54.10","cd":"+66.00","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"07.21","w":"화","prev":"1038.65","o":"1047.00","l":"1025.10","c":"1086.15","g":"+8.35","ld":"-13.55","cd":"+47.50","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"07.22","w":"수","prev":"1086.15","o":"1137.70","l":"1081.25","c":"1085.55","g":"+51.55","ld":"-4.90","cd":"-0.60","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"07.23","w":"목","prev":"1085.55","o":"1105.50","l":"1102.05","c":"1132.50","g":"+19.95","ld":"+16.50","cd":"+46.95","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"07.27","w":"월","prev":"1063.50","o":"1085.75","l":"1038.95","c":"1074.50","g":"+22.25","ld":"-24.55","cd":"+11.00","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"07.31","w":"금","prev":"867.60","o":"937.00","l":"937.00","c":"1030.65","g":"+69.40","ld":"+69.40","cd":"+163.05","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"08.04","w":"화","prev":"992.35","o":"1010.00","l":"955.65","c":"1000.00","g":"+17.65","ld":"-36.70","cd":"+7.65","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"08.05","w":"수","prev":"1000.00","o":"1054.70","l":"1031.75","c":"1042.05","g":"+54.70","ld":"+31.75","cd":"+42.05","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"08.07","w":"금","prev":"981.15","o":"987.70","l":"963.15","c":"978.75","g":"+6.55","ld":"-18.00","cd":"-2.40","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"08.10","w":"월","prev":"978.75","o":"992.70","l":"970.55","c":"979.00","g":"+13.95","ld":"-8.20","cd":"+0.25","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"08.12","w":"수","prev":"989.80","o":"1005.50","l":"1000.05","c":"1035.30","g":"+15.70","ld":"+10.25","cd":"+45.50","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"08.13","w":"목","prev":"1035.30","o":"1067.75","l":"1062.00","c":"1073.70","g":"+32.45","ld":"+26.70","cd":"+38.40","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"}],"title":"26년 8월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 8월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 12일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 6일(50.0%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 10일(83.3%)입니다.\n(장중 붕괴: 6일 / 50.0%)\n\n기간: 2026.07.10 ~ 2026.08.13 (24거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n07.15(수) 1105.00 → 시 1170.00(+65.00) / 저 1159.10(+54.10) / 종 1171.00(+66.00) : 퍼펙트(유지·상승)\n07.21(화) 1038.65 → 시 1047.00(+8.35) / 저 1025.10(-13.55) / 종 1086.15(+47.50) : 붕괴 후 상승\n07.22(수) 1086.15 → 시 1137.70(+51.55) / 저 1081.25(-4.90) / 종 1085.55(-0.60) : 붕괴·하락\n07.23(목) 1085.55 → 시 1105.50(+19.95) / 저 1102.05(+16.50) / 종 1132.50(+46.95) : 퍼펙트(유지·상승)\n07.27(월) 1063.50 → 시 1085.75(+22.25) / 저 1038.95(-24.55) / 종 1074.50(+11.00) : 붕괴 후 상승\n07.31(금) 867.60 → 시 937.00(+69.40) / 저 937.00(+69.40) / 종 1030.65(+163.05) : 퍼펙트(유지·상승)\n08.04(화) 992.35 → 시 1010.00(+17.65) / 저 955.65(-36.70) / 종 1000.00(+7.65) : 붕괴 후 상승\n08.05(수) 1000.00 → 시 1054.70(+54.70) / 저 1031.75(+31.75) / 종 1042.05(+42.05) : 퍼펙트(유지·상승)\n08.07(금) 981.15 → 시 987.70(+6.55) / 저 963.15(-18.00) / 종 978.75(-2.40) : 붕괴·하락\n08.10(월) 978.75 → 시 992.70(+13.95) / 저 970.55(-8.20) / 종 979.00(+0.25) : 붕괴 후 상승\n08.12(수) 989.80 → 시 1005.50(+15.70) / 저 1000.05(+10.25) / 종 1035.30(+45.50) : 퍼펙트(유지·상승)\n08.13(목) 1035.30 → 시 1067.75(+32.45) / 저 1062.00(+26.70) / 종 1073.70(+38.40) : 퍼펙트(유지·상승)\n\n■ 해설\n26년 8월물은 전일 종가 위 시가 출발 12일 중 10일(83.3%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 6일(50.0%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/aug-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년8월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/aug-2026/"},{"m":9,"label":"9월물","period":"2026.08.14 ~ 2026.09.10","sp_start":"08.14","sp_end":"09.10","days":19,"gap_up":10,"held":5,"up_close":8,"held_pct":"50.0","up_pct":"80.0","rows":[{"d":"08.18","w":"화","prev":"1098.90","o":"1119.80","l":"1070.25","c":"1078.25","g":"+20.90","ld":"-28.65","cd":"-20.65","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"08.20","w":"목","prev":"1016.25","o":"1050.90","l":"1033.65","c":"1082.25","g":"+34.65","ld":"+17.40","cd":"+66.00","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"08.26","w":"수","prev":"1063.60","o":"1070.50","l":"1055.10","c":"1073.50","g":"+6.90","ld":"-8.50","cd":"+9.90","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"08.27","w":"목","prev":"1073.50","o":"1102.35","l":"1078.20","c":"1089.85","g":"+28.85","ld":"+4.70","cd":"+16.35","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"09.01","w":"화","prev":"1067.85","o":"1068.65","l":"1056.95","c":"1078.15","g":"+0.80","ld":"-10.90","cd":"+10.30","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"09.03","w":"목","prev":"1029.15","o":"1044.30","l":"1008.70","c":"1030.00","g":"+15.15","ld":"-20.45","cd":"+0.85","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"09.04","w":"금","prev":"1030.00","o":"1043.90","l":"1042.30","c":"1052.50","g":"+13.90","ld":"+12.30","cd":"+22.50","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"09.07","w":"월","prev":"1052.50","o":"1089.00","l":"1084.25","c":"1109.75","g":"+36.50","ld":"+31.75","cd":"+57.25","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"09.08","w":"화","prev":"1109.75","o":"1111.10","l":"1097.85","c":"1098.40","g":"+1.35","ld":"-11.90","cd":"-11.35","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"09.09","w":"수","prev":"1098.40","o":"1104.25","l":"1100.55","c":"1117.20","g":"+5.85","ld":"+2.15","cd":"+18.80","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"}],"title":"26년 9월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 9월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 10일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 5일(50.0%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 8일(80.0%)입니다.\n(장중 붕괴: 5일 / 50.0%)\n\n기간: 2026.08.14 ~ 2026.09.10 (19거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n08.18(화) 1098.90 → 시 1119.80(+20.90) / 저 1070.25(-28.65) / 종 1078.25(-20.65) : 붕괴·하락\n08.20(목) 1016.25 → 시 1050.90(+34.65) / 저 1033.65(+17.40) / 종 1082.25(+66.00) : 퍼펙트(유지·상승)\n08.26(수) 1063.60 → 시 1070.50(+6.90) / 저 1055.10(-8.50) / 종 1073.50(+9.90) : 붕괴 후 상승\n08.27(목) 1073.50 → 시 1102.35(+28.85) / 저 1078.20(+4.70) / 종 1089.85(+16.35) : 퍼펙트(유지·상승)\n09.01(화) 1067.85 → 시 1068.65(+0.80) / 저 1056.95(-10.90) / 종 1078.15(+10.30) : 붕괴 후 상승\n09.03(목) 1029.15 → 시 1044.30(+15.15) / 저 1008.70(-20.45) / 종 1030.00(+0.85) : 붕괴 후 상승\n09.04(금) 1030.00 → 시 1043.90(+13.90) / 저 1042.30(+12.30) / 종 1052.50(+22.50) : 퍼펙트(유지·상승)\n09.07(월) 1052.50 → 시 1089.00(+36.50) / 저 1084.25(+31.75) / 종 1109.75(+57.25) : 퍼펙트(유지·상승)\n09.08(화) 1109.75 → 시 1111.10(+1.35) / 저 1097.85(-11.90) / 종 1098.40(-11.35) : 붕괴·하락\n09.09(수) 1098.40 → 시 1104.25(+5.85) / 저 1100.55(+2.15) / 종 1117.20(+18.80) : 퍼펙트(유지·상승)\n\n■ 해설\n26년 9월물은 전일 종가 위 시가 출발 10일 중 8일(80.0%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 5일(50.0%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/sep-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년9월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/sep-2026/"},{"m":10,"label":"10월물","period":"2026.09.11 ~ 2026.10.08","sp_start":"09.11","sp_end":"10.08","days":17,"gap_up":8,"held":3,"up_close":4,"held_pct":"37.5","up_pct":"50.0","rows":[{"d":"09.17","w":"목","prev":"1061.15","o":"1062.00","l":"1055.85","c":"1062.75","g":"+0.85","ld":"-5.30","cd":"+1.60","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"09.18","w":"금","prev":"1062.75","o":"1092.80","l":"1079.00","c":"1092.45","g":"+30.05","ld":"+16.25","cd":"+29.70","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"09.21","w":"월","prev":"1092.45","o":"1101.80","l":"1096.50","c":"1115.10","g":"+9.35","ld":"+4.05","cd":"+22.65","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"09.22","w":"화","prev":"1115.10","o":"1139.45","l":"1110.10","c":"1112.00","g":"+24.35","ld":"-5.00","cd":"-3.10","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"09.23","w":"수","prev":"1112.00","o":"1139.40","l":"1115.65","c":"1127.75","g":"+27.40","ld":"+3.65","cd":"+15.75","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"09.30","w":"수","prev":"1096.10","o":"1105.55","l":"1083.75","c":"1091.50","g":"+9.45","ld":"-12.35","cd":"-4.60","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"10.06","w":"화","prev":"1113.20","o":"1121.50","l":"1094.90","c":"1103.00","g":"+8.30","ld":"-18.30","cd":"-10.20","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"10.08","w":"목","prev":"1078.75","o":"1086.00","l":"1047.85","c":"1048.25","g":"+7.25","ld":"-30.90","cd":"-30.50","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"}],"title":"26년 10월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 10월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 8일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 3일(37.5%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 4일(50.0%)입니다.\n(장중 붕괴: 5일 / 62.5%)\n\n기간: 2026.09.11 ~ 2026.10.08 (17거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n09.17(목) 1061.15 → 시 1062.00(+0.85) / 저 1055.85(-5.30) / 종 1062.75(+1.60) : 붕괴 후 상승\n09.18(금) 1062.75 → 시 1092.80(+30.05) / 저 1079.00(+16.25) / 종 1092.45(+29.70) : 퍼펙트(유지·상승)\n09.21(월) 1092.45 → 시 1101.80(+9.35) / 저 1096.50(+4.05) / 종 1115.10(+22.65) : 퍼펙트(유지·상승)\n09.22(화) 1115.10 → 시 1139.45(+24.35) / 저 1110.10(-5.00) / 종 1112.00(-3.10) : 붕괴·하락\n09.23(수) 1112.00 → 시 1139.40(+27.40) / 저 1115.65(+3.65) / 종 1127.75(+15.75) : 퍼펙트(유지·상승)\n09.30(수) 1096.10 → 시 1105.55(+9.45) / 저 1083.75(-12.35) / 종 1091.50(-4.60) : 붕괴·하락\n10.06(화) 1113.20 → 시 1121.50(+8.30) / 저 1094.90(-18.30) / 종 1103.00(-10.20) : 붕괴·하락\n10.08(목) 1078.75 → 시 1086.00(+7.25) / 저 1047.85(-30.90) / 종 1048.25(-30.50) : 붕괴·하락\n\n■ 해설\n26년 10월물은 전일 종가 위 시가 출발 8일 중 4일(50.0%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 3일(37.5%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/oct-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년10월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/oct-2026/"},{"m":11,"label":"11월물","period":"2026.10.12 ~ 2026.11.12","sp_start":"10.12","sp_end":"11.12","days":24,"gap_up":9,"held":5,"up_close":6,"held_pct":"55.6","up_pct":"66.7","rows":[{"d":"10.14","w":"수","prev":"944.80","o":"950.80","l":"930.75","c":"944.20","g":"+6.00","ld":"-14.05","cd":"-0.60","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"10.16","w":"금","prev":"861.30","o":"887.00","l":"869.95","c":"881.05","g":"+25.70","ld":"+8.65","cd":"+19.75","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"10.21","w":"수","prev":"861.05","o":"881.00","l":"875.20","c":"893.05","g":"+19.95","ld":"+14.15","cd":"+32.00","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"10.27","w":"화","prev":"850.00","o":"874.45","l":"874.45","c":"882.45","g":"+24.45","ld":"+24.45","cd":"+32.45","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"10.28","w":"수","prev":"882.45","o":"904.00","l":"898.95","c":"945.80","g":"+21.55","ld":"+16.50","cd":"+63.35","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"11.04","w":"수","prev":"885.15","o":"908.95","l":"846.85","c":"889.85","g":"+23.80","ld":"-38.30","cd":"+4.70","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"11.09","w":"월","prev":"782.95","o":"784.00","l":"771.55","c":"775.85","g":"+1.05","ld":"-11.40","cd":"-7.10","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"11.10","w":"화","prev":"775.85","o":"820.70","l":"802.95","c":"812.10","g":"+44.85","ld":"+27.10","cd":"+36.25","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"11.12","w":"목","prev":"836.55","o":"839.55","l":"825.05","c":"827.50","g":"+3.00","ld":"-11.50","cd":"-9.05","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"}],"title":"26년 11월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 11월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 9일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 5일(55.6%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 6일(66.7%)입니다.\n(장중 붕괴: 4일 / 44.4%)\n\n기간: 2026.10.12 ~ 2026.11.12 (24거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n10.14(수) 944.80 → 시 950.80(+6.00) / 저 930.75(-14.05) / 종 944.20(-0.60) : 붕괴·하락\n10.16(금) 861.30 → 시 887.00(+25.70) / 저 869.95(+8.65) / 종 881.05(+19.75) : 퍼펙트(유지·상승)\n10.21(수) 861.05 → 시 881.00(+19.95) / 저 875.20(+14.15) / 종 893.05(+32.00) : 퍼펙트(유지·상승)\n10.27(화) 850.00 → 시 874.45(+24.45) / 저 874.45(+24.45) / 종 882.45(+32.45) : 퍼펙트(유지·상승)\n10.28(수) 882.45 → 시 904.00(+21.55) / 저 898.95(+16.50) / 종 945.80(+63.35) : 퍼펙트(유지·상승)\n11.04(수) 885.15 → 시 908.95(+23.80) / 저 846.85(-38.30) / 종 889.85(+4.70) : 붕괴 후 상승\n11.09(월) 782.95 → 시 784.00(+1.05) / 저 771.55(-11.40) / 종 775.85(-7.10) : 붕괴·하락\n11.10(화) 775.85 → 시 820.70(+44.85) / 저 802.95(+27.10) / 종 812.10(+36.25) : 퍼펙트(유지·상승)\n11.12(목) 836.55 → 시 839.55(+3.00) / 저 825.05(-11.50) / 종 827.50(-9.05) : 붕괴·하락\n\n■ 해설\n26년 11월물은 전일 종가 위 시가 출발 9일 중 6일(66.7%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 5일(55.6%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/nov-2026/\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년11월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":"https://kebira.github.io/diary/nov-2026/"},{"m":12,"label":"12월물","period":"2026.11.13 ~ 2026.12.10","sp_start":"11.13","sp_end":"12.10","days":20,"gap_up":12,"held":5,"up_close":9,"held_pct":"41.7","up_pct":"75.0","rows":[{"d":"11.16","w":"월","prev":"822.35","o":"826.50","l":"785.00","c":"789.35","g":"+4.15","ld":"-37.35","cd":"-33.00","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"11.18","w":"수","prev":"767.20","o":"793.95","l":"765.75","c":"786.45","g":"+26.75","ld":"-1.45","cd":"+19.25","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"11.19","w":"목","prev":"786.45","o":"790.40","l":"769.00","c":"796.00","g":"+3.95","ld":"-17.45","cd":"+9.55","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"11.24","w":"화","prev":"726.65","o":"781.85","l":"767.30","c":"778.10","g":"+55.20","ld":"+40.65","cd":"+51.45","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"11.26","w":"목","prev":"724.75","o":"733.35","l":"723.45","c":"726.75","g":"+8.60","ld":"-1.30","cd":"+2.00","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"11.27","w":"금","prev":"726.75","o":"727.50","l":"720.85","c":"757.15","g":"+0.75","ld":"-5.90","cd":"+30.40","gcls":"pos","ldcls":"neg","cdcls":"pos","r":"u"},{"d":"11.30","w":"월","prev":"757.15","o":"772.45","l":"768.45","c":"808.20","g":"+15.30","ld":"+11.30","cd":"+51.05","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"12.01","w":"화","prev":"808.20","o":"818.55","l":"809.70","c":"820.50","g":"+10.35","ld":"+1.50","cd":"+12.30","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"12.02","w":"수","prev":"820.50","o":"834.75","l":"825.05","c":"830.80","g":"+14.25","ld":"+4.55","cd":"+10.30","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"},{"d":"12.04","w":"금","prev":"859.00","o":"875.75","l":"811.20","c":"813.30","g":"+16.75","ld":"-47.80","cd":"-45.70","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"12.07","w":"월","prev":"813.30","o":"825.80","l":"793.85","c":"806.80","g":"+12.50","ld":"-19.45","cd":"-6.50","gcls":"pos","ldcls":"neg","cdcls":"neg","r":"d"},{"d":"12.10","w":"목","prev":"810.10","o":"835.15","l":"813.90","c":"827.25","g":"+25.05","ld":"+3.80","cd":"+17.15","gcls":"pos","ldcls":"pos","cdcls":"pos","r":"p"}],"title":"26년 12월물 코스피200 선물 전일 종가 위 시가 출발 방어·상승 통계","body":"26년 12월물 코스피200 선물, 시가가 전일 종가보다 높게 출발한 날은 12일이었습니다.\n이 중 장중 전일 종가를 한 번도 깨지 않고 상승으로 마감한 '퍼펙트 방어·상승'은 5일(41.7%), 장중 이탈을 포함해 최종 전일 종가 위 상승 마감한 날은 총 9일(75.0%)입니다.\n(장중 붕괴: 7일 / 58.3%)\n\n기간: 2026.11.13 ~ 2026.12.10 (20거래일)\n\n■ 날짜별 (전일 종가 → 시가 / 저가 / 종가)\n11.16(월) 822.35 → 시 826.50(+4.15) / 저 785.00(-37.35) / 종 789.35(-33.00) : 붕괴·하락\n11.18(수) 767.20 → 시 793.95(+26.75) / 저 765.75(-1.45) / 종 786.45(+19.25) : 붕괴 후 상승\n11.19(목) 786.45 → 시 790.40(+3.95) / 저 769.00(-17.45) / 종 796.00(+9.55) : 붕괴 후 상승\n11.24(화) 726.65 → 시 781.85(+55.20) / 저 767.30(+40.65) / 종 778.10(+51.45) : 퍼펙트(유지·상승)\n11.26(목) 724.75 → 시 733.35(+8.60) / 저 723.45(-1.30) / 종 726.75(+2.00) : 붕괴 후 상승\n11.27(금) 726.75 → 시 727.50(+0.75) / 저 720.85(-5.90) / 종 757.15(+30.40) : 붕괴 후 상승\n11.30(월) 757.15 → 시 772.45(+15.30) / 저 768.45(+11.30) / 종 808.20(+51.05) : 퍼펙트(유지·상승)\n12.01(화) 808.20 → 시 818.55(+10.35) / 저 809.70(+1.50) / 종 820.50(+12.30) : 퍼펙트(유지·상승)\n12.02(수) 820.50 → 시 834.75(+14.25) / 저 825.05(+4.55) / 종 830.80(+10.30) : 퍼펙트(유지·상승)\n12.04(금) 859.00 → 시 875.75(+16.75) / 저 811.20(-47.80) / 종 813.30(-45.70) : 붕괴·하락\n12.07(월) 813.30 → 시 825.80(+12.50) / 저 793.85(-19.45) / 종 806.80(-6.50) : 붕괴·하락\n12.10(목) 810.10 → 시 835.15(+25.05) / 저 813.90(+3.80) / 종 827.25(+17.15) : 퍼펙트(유지·상승)\n\n■ 해설\n26년 12월물은 전일 종가 위 시가 출발 12일 중 9일(75.0%)이 상승 마감했고, 전일 종가 위에서 시작한 뒤 전일 종가를 단 한 번도 무너뜨리지 않은 퍼펙트 상승 마감은 5일(41.7%)로 나타났습니다.\n\n날짜별 전체 시세표는 대시보드에서 볼 수 있습니다.\nhttps://kebira.github.io/diary/open-above-prev-2026/#m12\n\n※ 퍼펙트: 시가 > 전일종가 & 저가 ≥ 전일종가 & 종가 > 전일종가","tags":"#코스피200선물 #26년12월물 #선물통계 #전일종가위시가 #전일종가 #퍼펙트상승 #케비라 #헷지라이브","dash":null}]};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+$('period').textContent = `${D.first} ~ ${D.last} · ${D.total_days}거래일`;
+
+const cards = [
+  ['gold','총 거래일', `${D.total_days}`, '일', '1월물 ~ 12월물', ''],
+  ['', '시가 &gt; 전일 종가', `${D.total_gap_up}`, '일', `243일 중 ${(D.total_gap_up/D.total_days*100).toFixed(1)}%`, ''],
+  ['blue','최종 상승 마감', `${D.total_up}`, '일', `${D.total_up_pct}% · 출발일 대비`, 'b'],
+  ['green','퍼펙트 방어·상승', `${D.total_held}`, '일', `${D.total_held_pct}% · 출발일 대비`, 'g'],
+];
+$('stats').innerHTML = cards.map(([c,k,v,u,s]) => `
+  <div class="st ${c}">
+    <div class="k">${k}</div>
+    <div class="v num">${v}<small>${u}</small></div>
+    <div class="s ${c==='green'?'p-c':c==='blue'?'neg':''}" style="${c==='green'?'color:var(--green)':c==='blue'?'color:var(--blue)':'color:var(--sub)'}">${s}</div>
+  </div>`).join('');
+
+$('sumtab').innerHTML = `
+  <thead><tr>
+    <th style="width:31%">월물 / 기간</th><th style="width:13%">거래일</th><th style="width:12%">출발</th>
+    <th style="width:16%">퍼펙트</th><th style="width:16%">상승</th><th style="width:12%">시세</th>
+  </tr></thead>
+  <tbody>
+  ${D.months.map(m => `
+    <tr>
+      <td class="mm"><b>${m.label}</b><span class="num">${m.sp_start} ~ ${m.sp_end}</span></td>
+      <td class="days num">${m.days}</td>
+      <td class="gold num">${m.gap_up}</td>
+      <td class="pp num"><b>${m.held}일</b><span>${m.held_pct}%</span></td>
+      <td class="uu num"><b>${m.up_close}일</b><span>${m.up_pct}%</span></td>
+      <td class="go">${m.dash ? `<a href="${m.dash}" target="_blank" rel="noopener" aria-label="${m.label} 시세 대시보드">↗</a>` : `<a class="tabjump" href="#m12" data-m="12" aria-label="이 페이지 12월 탭">▸</a>`}</td>
+    </tr>`).join('')}
+  <tr class="tot">
+    <td class="mm"><b>합계</b><span>1~12월물 전체</span></td>
+    <td class="num">${D.total_days}</td>
+    <td class="num">${D.total_gap_up}</td>
+    <td class="pp num"><b>${D.total_held}일</b><span>${D.total_held_pct}%</span></td>
+    <td class="uu num"><b>${D.total_up}일</b><span>${D.total_up_pct}%</span></td>
+    <td class="go">—</td>
+  </tr>
+  </tbody>`;
+
+const RES = {p:['퍼펙트','유지·상승','p-c'], u:['이탈 후','상승 마감','u-c'], d:['이탈','하락 마감','d-c']};
+
+$('tabs').innerHTML = D.months.map(m => `<button class="tab" data-m="${m.m}">${m.m}월</button>`).join('');
+
+let cur = 1;
+const get = (m) => D.months.find(x => x.m === m);
+
+function render(m){
+  cur = m;
+  const mo = get(m);
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', +b.dataset.m === m));
+  $('mhead').innerHTML = `
+    <div class="t">${mo.label} <span style="font-size:12px;color:var(--dim);font-weight:800">· ${mo.days}거래일</span></div>
+    <div class="p num">${mo.period}</div>
+    <div class="c">
+      <span class="chip y">출발 ${mo.gap_up}일</span>
+      <span class="chip g">퍼펙트 ${mo.held}일 (${mo.held_pct}%)</span>
+      <span class="chip b">최종 상승 ${mo.up_close}일 (${mo.up_pct}%)</span>
+    </div>`;
+  $('det').innerHTML = `
+    <thead><tr>
+      <th style="width:27%">날짜 / 전일</th><th style="width:18.5%">시가</th><th style="width:18.5%">저가</th>
+      <th style="width:18.5%">종가</th><th style="width:17.5%">결과</th>
+    </tr></thead>
+    <tbody>${mo.rows.map(r => `
+      <tr>
+        <td class="dt num">${r.d}<em>(${r.w})</em><span>전일 ${r.prev}</span></td>
+        <td class="v num">${r.o}<i class="${r.gcls}">${r.g}</i></td>
+        <td class="v num">${r.l}<i class="${r.ldcls}">${r.ld}</i></td>
+        <td class="v num">${r.c}<i class="${r.cdcls}">${r.cd}</i></td>
+        <td class="r"><b class="${RES[r.r][2]}">${RES[r.r][0]}</b><span class="${RES[r.r][2]}">${RES[r.r][1]}</span></td>
+      </tr>`).join('')}</tbody>`;
+  $('detleg').innerHTML = `괄호 안은 전일 종가 대비입니다. <b style="color:var(--green)">퍼펙트</b> = 저가 ≥ 전일 종가 &amp; 상승 마감 · <b style="color:var(--gold)">이탈 후 상승</b> = 장중 이탈했으나 상승 마감 · <b style="color:var(--red)">이탈·하락</b> = 하락 마감`;
+  $('preview').textContent = mo.body;
+  document.querySelectorAll('#copybar button').forEach(b => { b.classList.remove('ok'); b.textContent = {title:'제목 복사',body:'본문 복사',tags:'태그 복사'}[b.dataset.k]; });
+  if (location.hash !== '#m' + m) history.replaceState(null, '', '#m' + m);
+}
+
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  render(+b.dataset.m);
+});
+$('sumtab').addEventListener('click', e => {
+  const a = e.target.closest('a[data-m]'); if (!a) return;
+  e.preventDefault(); render(+a.dataset.m);
+  $('detail').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1600);
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch(e){}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch(e){ return false; }
+}
+$('copybar').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const mo = get(cur);
+  const text = {title: mo.title, body: mo.body, tags: mo.tags}[b.dataset.k];
+  const ok = await copyText(text);
+  if (ok){
+    b.classList.add('ok'); b.textContent = '복사됨 ✓';
+    setTimeout(() => { b.classList.remove('ok'); b.textContent = {title:'제목 복사',body:'본문 복사',tags:'태그 복사'}[b.dataset.k]; }, 1600);
+    toast(`${mo.label} ${{title:'제목',body:'본문',tags:'태그'}[b.dataset.k]} 복사됨`);
+  } else {
+    toast('복사가 막혔습니다. 미리보기에서 길게 눌러 복사하세요.');
+  }
+});
+
+const h = (location.hash || '').match(/^#m(\d{1,2})$/);
+render(h && +h[1] >= 1 && +h[1] <= 12 ? +h[1] : 1);
+</script>
+</body>
+</html>
