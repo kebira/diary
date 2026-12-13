@@ -111,18 +111,24 @@
   .chip.b{color:var(--blue);border-color:#1f3a52;background:#0e1822}
   .chip.y{color:var(--gold);border-color:#4a3d1c;background:#1a1610}
 
-  .det th{font-size:11px;font-weight:800;color:var(--sub);padding:0 1px 7px;text-align:right;letter-spacing:-.2px}
-  .det th:first-child{text-align:left}
-  .det th:last-child{text-align:center}
-  .det td{border-top:1px solid #1d2531;padding:9px 1px;vertical-align:middle;text-align:right}
-  .det td.dt{text-align:left;font-size:14.5px;font-weight:900;letter-spacing:-.4px}
-  .det td.dt em{font-style:normal;font-size:11px;color:var(--dim);font-weight:700;margin-left:1px}
-  .det td.dt span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:1px;letter-spacing:-.2px}
-  .det td.v{font-size:15px;font-weight:900;letter-spacing:-.5px}
-  .det td.v i{display:block;font-style:normal;font-size:10.5px;font-weight:800;margin-top:1px;letter-spacing:-.2px}
-  .det td.r{text-align:center}
+  .det th{font-size:11px;font-weight:800;color:var(--sub);padding:0 4px 7px;text-align:right;letter-spacing:-.2px}
+  .det th:first-child{text-align:left;padding-left:2px}
+  .det th:last-child{text-align:center;padding-right:2px}
+  .det td{border-top:1px solid #1d2531;padding:9px 4px;vertical-align:middle;text-align:right}
+  .det td.dt{text-align:left;padding-left:2px;font-size:13.5px;font-weight:900;letter-spacing:-.4px}
+  .det td.dt em{font-style:normal;font-size:10.5px;color:var(--dim);font-weight:700;margin-left:1px}
+  .det td.dt span{display:block;font-size:10px;color:var(--dim);font-weight:700;margin-top:1px;letter-spacing:-.2px}
+  .det td.v{font-size:13.5px;font-weight:900;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+  .det td.v i{display:block;font-style:normal;font-size:10px;font-weight:800;margin-top:1px;letter-spacing:-.2px}
+  .det td.r{text-align:center;padding-right:2px}
   .det td.r b{display:block;font-size:11px;font-weight:900;letter-spacing:-.3px}
   .det td.r span{display:block;font-size:9.5px;font-weight:800;margin-top:1px;letter-spacing:-.3px;opacity:.85}
+  @media (max-width:400px){
+    .det th,.det td{padding-left:3px;padding-right:3px}
+    .det td.dt{font-size:12.5px}
+    .det td.v{font-size:12.5px;letter-spacing:-.5px}
+    .det td.r b{font-size:10.5px}
+  }
   .p-c{color:var(--green)} .u-c{color:var(--gold)} .d-c{color:var(--red)}
   .pos{color:var(--red)} .neg{color:var(--blue)} .zero{color:var(--sub)}
 
