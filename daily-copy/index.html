@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
-<title>2026-12-14 장 마감 블로그 복사</title>
+<title>2026-12-14 장 마감 블로그·쇼츠 저장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -70,7 +70,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>2026-12-14 장 마감 블로그 복사</h1>
+  <h1>2026-12-14 장 마감 블로그·쇼츠</h1>
   <div class="sub">
     코스피 <b>5,131.24</b> <span class="up">+1.32%</span> · 선물 <b>779.15</b> <span class="up">▲5.55</span> · 진폭 <b>16.05</b><br>
     콜 35,796 vs 풋 12,598 · WTI 77.20 <span class="up">-5.75%</span>
@@ -103,6 +103,28 @@
     <button class="cbtn" data-k="title">제목 복사</button>
     <button class="cbtn" data-k="body">본문 복사</button>
     <button class="cbtn sub" data-k="tags">태그 복사</button>
+  </div>
+
+  <div class="sec-title">3. 쇼츠 영상 (눌러서 갤러리 저장)</div>
+
+  <div class="img-card">
+    <div class="ititle">🎬 60초 마감 핫이슈 쇼츠 · 20.5MB</div>
+    <video controls playsinline preload="metadata" poster="poster-60s.jpg" src="shorts-60s.mp4" style="width:100%;border-radius:9px;display:block;background:#000;border:1px solid #26303d"></video>
+    <div class="img-actions">
+      <a class="ibtn primary" href="shorts-60s.mp4" download="12월14일-마감-핫이슈-60초.mp4">60초 핫이슈 쇼츠 저장</a>
+      <button class="ibtn" data-share="shorts-60s.mp4" data-name="12월14일-마감-핫이슈-60초.mp4">공유 시트로 저장</button>
+    </div>
+    <div class="tip">※ 안드로이드 크롬은 영상 저장이 막히면 <b>공유 시트로 저장</b>을 눌러 <b>갤러리·파일</b>을 고르거나, 영상을 길게 눌러 저장하세요.</div>
+  </div>
+
+  <div class="img-card">
+    <div class="ititle">🎬 15초 마감 쇼츠 · 4.4MB</div>
+    <video controls playsinline preload="metadata" poster="poster-15s.jpg" src="shorts-15s.mp4" style="width:100%;border-radius:9px;display:block;background:#000;border:1px solid #26303d"></video>
+    <div class="img-actions">
+      <a class="ibtn primary" href="shorts-15s.mp4" download="12월14일-마감-쇼츠-15초.mp4">15초 마감 쇼츠 저장</a>
+      <button class="ibtn" data-share="shorts-15s.mp4" data-name="12월14일-마감-쇼츠-15초.mp4">공유 시트로 저장</button>
+    </div>
+    <div class="tip">※ 저장이 막히면 <b>공유 시트로 저장</b> 또는 길게 눌러 저장하세요.</div>
   </div>
 
   <details>
@@ -224,6 +246,29 @@ document.querySelectorAll('.ibtn[data-img]').forEach(btn => {
     } catch (e) {
       showToast('이 브라우저는 사진 복사를 막습니다. 사진을 길게 눌러 저장하세요.', true);
     }
+  });
+});
+
+document.querySelectorAll('[data-share]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const fileSrc = btn.dataset.share;
+    const name = btn.dataset.name || 'shorts.mp4';
+    const label = btn.textContent;
+    btn.textContent = '불러오는 중…';
+    try {
+      const res = await fetch(fileSrc, { cache: 'force-cache' });
+      const blob = await res.blob();
+      const file = new File([blob], name, { type: 'video/mp4' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: '헷지 라이브 TV 쇼츠' });
+        showToast('공유 창에서 갤러리·파일을 고르세요');
+      } else {
+        showToast('이 브라우저는 공유 저장을 지원하지 않습니다. 영상을 길게 눌러 저장하세요.', true);
+      }
+    } catch (e) {
+      showToast('공유 저장이 막혔습니다. 영상을 길게 눌러 저장하세요.', true);
+    }
+    btn.textContent = label;
   });
 });
 
