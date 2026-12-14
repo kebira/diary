@@ -3,32 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>옵션 시세표 전광판 저장</title>
+<title>옵션 시세표 전광판 저장·복사</title>
 <style>
   body { margin:0; padding:16px; background:#0B1120; color:#F8FAFC; font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif; }
   .wrap { max-width:540px; margin:0 auto; }
   h1 { font-size:20px; margin:0 0 6px; color:#FDE047; }
   .sub { font-size:13px; color:#94A3B8; margin:0 0 14px; }
-  .btns { display:flex; gap:10px; margin-bottom:14px; }
-  .btn { flex:1; display:block; text-align:center; padding:14px 10px; border-radius:10px; font-size:16px; font-weight:700; text-decoration:none; border:none; cursor:pointer; }
+  .btns { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .btn { flex:1; min-width:100px; display:block; text-align:center; padding:13px 8px; border-radius:10px; font-size:15px; font-weight:700; text-decoration:none; border:none; cursor:pointer; }
   .btn-primary { background:#FDE047; color:#0B1120; }
+  .btn-copy { background:#2563EB; color:#FFFFFF; }
   .btn-sub { background:#1E293B; color:#F8FAFC; border:1px solid #334155; }
-  .msg { font-size:13px; color:#38BDF8; min-height:18px; margin-bottom:10px; }
-  img { width:100%; height:auto; border-radius:12px; border:1px solid #1E293B; display:block; }
+  .msg { font-size:13px; color:#38BDF8; min-height:20px; margin-bottom:10px; font-weight:600; }
+  img { width:100%; height:auto; border-radius:12px; border:1px solid #1E293B; display:block; margin-top:8px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>📊 옵션 시세표 전광판</h1>
-  <p class="sub">시가 0.50~8.00 전체 (콜·풋 시가 오름차순)</p>
+  <p class="sub">시가 0.50~8.00 전체 (콜 82 · 풋 20, 시가 오름차순)</p>
   <div class="btns">
-    <a class="btn btn-primary" href="board.png" download="옵션시세표전광판-20261214.png">갤러리에 저장</a>
-    <button class="btn btn-sub" onclick="shareImg()">공유로 저장</button>
+    <a class="btn btn-primary" href="board.png" download="옵션시세표전광판-20261214.png">갤러리 저장</a>
+    <button class="btn btn-sub" onclick="shareImg()">공유 저장</button>
+  </div>
+  <div class="btns">
+    <button class="btn btn-copy" onclick="copyText('t', '제목')">제목 복사</button>
+    <button class="btn btn-copy" onclick="copyText('b', '본문')">본문 복사</button>
+    <button class="btn btn-copy" onclick="copyText('g', '태그')">태그 복사</button>
   </div>
   <div id="msg" class="msg"></div>
   <img src="board.png" alt="옵션 시세표 전광판">
 </div>
 <script>
+const DATA = {
+  t: '옵션 시세표 전광판 (2026.12.14 월)',
+  b: '2026년 12월 14일 (월) 코스피200 정규장 마감 기준 옵션 시세표 전광판입니다.\n\n[코스피200 선물 202703]\n• 종가: 779.15 (▲5.55)\n• 시가: 790.00 / 고가: 791.85 / 저가: 775.80\n• 당일 진폭: 16.05p\n\n[옵션 시세표 기준]\n• 시가 0.50 ~ 8.00 전체 종목 (시가 오름차순)\n• 콜(CALL) 82종목 · 풋(PUT) 20종목\n\n▶ 가격 포럼(네이버 카페): https://cafe.naver.com/ds2fnj10\n▶ 유튜브 케비라: https://www.youtube.com/@Kebira73',
+  g: '#옵션시세표전광판 #코스피200옵션 #코스피200선물 #12월14일증시 #장마감시황 #헷지라이브'
+};
+async function copyText(k, label) {
+  const m = document.getElementById('msg');
+  try {
+    await navigator.clipboard.writeText(DATA[k]);
+    m.textContent = label + ' 복사 완료! 블로그에 붙여넣기 하세요.';
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = DATA[k];
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    m.textContent = label + ' 복사 완료!';
+  }
+}
 async function shareImg() {
   const m = document.getElementById('msg');
   try {
@@ -39,10 +65,10 @@ async function shareImg() {
       await navigator.share({ files: [file], title: '옵션 시세표 전광판' });
       m.textContent = '공유 창에서 저장을 선택하세요.';
     } else {
-      m.textContent = '위의 [갤러리에 저장] 버튼을 눌러주세요.';
+      m.textContent = '위의 [갤러리 저장] 버튼을 눌러주세요.';
     }
   } catch (e) {
-    m.textContent = '위의 [갤러리에 저장] 버튼을 눌러주세요.';
+    m.textContent = '위의 [갤러리 저장] 버튼을 눌러주세요.';
   }
 }
 </script>
