@@ -21,9 +21,9 @@
 <body>
 <div class="wrap">
   <h1>📊 옵션 시세표 전광판</h1>
-  <p class="sub">시가 0.50~8.00 전체 (콜 76 · 풋 18, 시가 오름차순) · 선물 전일 비교·미니 차트 포함</p>
+  <p class="sub">시가 0.50~8.00 전체 (콜 74 · 풋 7, 시가 오름차순) · 선물 전일 비교·미니 차트 포함</p>
   <div class="btns">
-    <a class="btn btn-primary" href="board.png" download="옵션시세표전광판-20261215.png">갤러리 저장</a>
+    <a class="btn btn-primary" href="board.png" download="옵션시세표전광판-20261216.png">갤러리 저장</a>
     <button class="btn btn-sub" onclick="shareImg()">공유 저장</button>
   </div>
   <div class="btns">
@@ -36,9 +36,9 @@
 </div>
 <script>
 const DATA = {
-  t: '옵션 시세표 전광판 (2026.12.15 화)',
-  b: '2026년 12월 15일 (화) 코스피200 정규장 마감 기준 옵션 시세표 전광판입니다.\n\n[코스피200 선물 202703]\n• 종가: 760.20 (▼18.95)\n• 시가: 774.20 / 고가: 779.40 / 저가: 742.00\n• 당일 진폭: 37.40p (27p 기준보다 10.40p 넓음)\n• 전일(12-14) 대비: 종가 ▼18.95 · 고가 ▼12.45 · 저가 ▼33.80 · 진폭 +21.35p\n\n[옵션 시세표 기준]\n• 시가 0.50 ~ 8.00 전체 종목 (시가 오름차순)\n• 콜(CALL) 76종목 · 풋(PUT) 18종목\n• 콜 최대 거래: 950콜 6,071계약 · 900콜 4,562계약 · 1,000콜 3,867계약\n• 풋 최대 거래: 605풋 11,480계약 · 650풋 954계약 · 610풋 845계약\n\n▶ 가격 포럼(네이버 카페): https://cafe.naver.com/ds2fnj10\n▶ 유튜브 케비라: https://www.youtube.com/@Kebira73',
-  g: '#옵션시세표전광판 #코스피200옵션 #코스피200선물 #12월15일증시 #장마감시황 #헷지라이브'
+  t: '옵션 시세표 전광판 (2026.12.16 수)',
+  b: '2026년 12월 16일 (수) 코스피200 정규장 마감 기준 옵션 시세표 전광판입니다.\n\n[코스피200 선물 202703]\n• 종가: 765.45 (▲5.25)\n• 시가: 744.75 / 고가: 772.15 / 저가: 734.35\n• 당일 진폭: 37.80p (27p 기준보다 10.80p 넓음)\n• 전일(12-15) 대비: 종가 ▲5.25 · 고가 ▼7.25 · 저가 ▼7.65 · 진폭 +0.40p\n\n[옵션 시세표 기준]\n• 시가 0.50 ~ 8.00 전체 종목 (시가 오름차순)\n• 콜(CALL) 74종목 · 풋(PUT) 7종목\n• 콜 최대 거래: 900콜 9,728계약 · 950콜 6,719계약 · 1,000콜 4,353계약\n• 풋 최대 거래: 605풋 10,300계약 · 610풋 889계약 · 607.5풋 107계약\n\n▶ 가격 포럼(네이버 카페): https://cafe.naver.com/ds2fnj10\n▶ 유튜브 케비라: https://www.youtube.com/@Kebira73',
+  g: '#옵션시세표전광판 #코스피200옵션 #코스피200선물 #12월16일증시 #장마감시황 #헷지라이브'
 };
 async function copyText(k, label) {
   const m = document.getElementById('msg');
@@ -60,7 +60,7 @@ async function shareImg() {
   try {
     const res = await fetch('board.png');
     const blob = await res.blob();
-    const file = new File([blob], '옵션시세표전광판-20261215.png', { type: 'image/png' });
+    const file = new File([blob], '옵션시세표전광판-20261216.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: '옵션 시세표 전광판' });
       m.textContent = '공유 창에서 저장을 선택하세요.';
