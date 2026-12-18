@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>코스피200 현물·선물 지수 차이 · 블로그 원고 복사</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 14px 14px 48px;
+    background: #0d1117; color: #f0f6fc;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", "Malgun Gothic", sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 23px; line-height: 1.35; margin: 2px 0 8px; font-weight: 900; letter-spacing: -.4px; }
+  .sub {
+    font-size: 14.5px; color: #c9d1d9; font-weight: 700; line-height: 1.55;
+    background: #161b22; border: 1px solid #30363d; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 6px;
+  }
+  .sub b { color: #f2cc60; }
+  .sec-title {
+    font-size: 15px; color: #8b949e; font-weight: 800;
+    margin: 22px 0 9px; letter-spacing: -.2px;
+  }
+  .btns { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .btns.two { grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .cbtn {
+    width: 100%; padding: 19px 14px; border-radius: 13px; border: none;
+    background: linear-gradient(135deg, #f2cc60, #e3b341);
+    color: #0d1117; font-size: 19px; font-weight: 900; cursor: pointer;
+    text-align: center; letter-spacing: -.3px; text-decoration: none;
+    display: block; font-family: inherit;
+  }
+  .cbtn:active { transform: scale(.99); }
+  .cbtn.sub { background: #1f2937; color: #f0f6fc; border: 1px solid #374151; }
+  .cbtn.dl { background: #1f6feb; color: #fff; font-size: 17px; }
+  .cbtn.ok { background: #3fb950 !important; color: #0d1117 !important; border-color: #3fb950 !important; }
+  .tip { font-size: 13px; color: #8b949e; margin-top: 9px; line-height: 1.55; }
+  .img-card {
+    background: #161b22; border: 1px solid #30363d; border-radius: 13px;
+    padding: 12px; margin-top: 10px;
+  }
+  .img-card .ititle { font-size: 16.5px; font-weight: 900; margin-bottom: 4px; color: #f0f6fc; }
+  .img-card .ipos { font-size: 13.5px; color: #f2cc60; font-weight: 800; margin-bottom: 9px; line-height: 1.5; }
+  .img-card img { width: 100%; height: auto; border-radius: 9px; display: block; border: 1px solid #26303d; background: #fff; }
+  .ibtn {
+    margin-top: 10px; padding: 16px 8px; border-radius: 11px; border: 1px solid #374151;
+    background: #21262d; color: #f0f6fc; font-size: 17px; font-weight: 900;
+    text-align: center; text-decoration: none; cursor: pointer; display: block;
+    letter-spacing: -.3px;
+  }
+  .ibtn.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  .guide {
+    background: #161b22; border: 1px solid #30363d; border-radius: 11px;
+    padding: 13px 14px; margin-top: 10px;
+  }
+  .guide .g {
+    font-size: 15px; line-height: 1.7; color: #e6edf3;
+    padding: 10px 0; border-top: 1px solid #21262d;
+  }
+  .guide .g:first-child { border-top: none; padding-top: 0; }
+  .guide .g b { color: #f2cc60; }
+  .guide .g span { color: #8b949e; font-size: 13.5px; }
+  .guide .g code { color: #ffa657; font-size: 13.5px; }
+  .box {
+    background: #161b22; border: 1px solid #30363d; border-radius: 11px;
+    padding: 12px 13px; margin-top: 10px;
+  }
+  .box .label {
+    font-size: 13px; color: #8b949e; font-weight: 800; letter-spacing: .3px;
+    margin-bottom: 7px;
+  }
+  .box .txt {
+    font-size: 15px; line-height: 1.78; color: #e6edf3; white-space: pre-wrap;
+    word-break: break-word; margin: 0; font-family: inherit;
+  }
+  .box.scroll .txt { max-height: 480px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: #238636; color: #fff; padding: 13px 20px; border-radius: 999px;
+    font-size: 15.5px; font-weight: 900; opacity: 0; pointer-events: none;
+    transition: opacity .2s; z-index: 99; max-width: 88vw; text-align: center;
+    line-height: 1.4;
+  }
+  .toast.warn { background: #9e6a03; }
+  .toast.show { opacity: 1; }
+  .foot { font-size: 12.5px; color: #6e7681; margin-top: 22px; line-height: 1.6; text-align: center; }
+  .src { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>코스피200 현물 지수와 선물 지수 차이</h1>
+  <div class="sub">
+    <b>왕초보 논고 · 1편</b> · 베이시스부터 만기일 최종결제까지<br>
+    삽화 2장 · 제목·본문·태그 원클릭 복사
+  </div>
+
+  <div class="sec-title">1. 눌러서 바로 쓰기</div>
+  <div class="btns">
+    <button class="cbtn" data-k="title">제목 복사</button>
+    <button class="cbtn" data-k="body">본문 복사</button>
+    <button class="cbtn sub" data-k="tags">태그 복사</button>
+  </div>
+  <div class="btns two">
+    <a class="cbtn dl" href="illust1.png" download="kospi200-illust-1.png">삽화 1 저장</a>
+    <a class="cbtn dl" href="illust2.png" download="kospi200-illust-2.png">삽화 2 저장</a>
+  </div>
+  <div class="tip">※ 저장이 막히면 아래 삽화를 길게 눌러 ‘이미지 저장’을 고르세요.</div>
+
+  <div class="sec-title">2. 삽화 2장 미리보기</div>
+
+  <div class="img-card">
+    <div class="ititle">🍎 삽화 1 · 오늘 가격표 vs 미래 예약 계약서</div>
+    <div class="ipos">넣는 자리 : Part A ‘1. 오늘 마트 가격표와 미래 날짜 예약 계약서’ 바로 아래</div>
+    <img src="illust1.png" alt="오늘 가격표와 미래 예약 계약서 삽화" loading="lazy">
+    <a class="ibtn primary" href="illust1.png" download="kospi200-illust-1.png">삽화 1 저장</a>
+  </div>
+
+  <div class="img-card">
+    <div class="ititle">📈 삽화 2 · 만기일 두 지수의 수렴</div>
+    <div class="ipos">넣는 자리 : Part B ‘2. 만기일 최종결제가격과 두 지수가 하나로 만나는 이유’ 끝</div>
+    <img src="illust2.png" alt="만기일 두 지수의 수렴 선 그래프 삽화" loading="lazy">
+    <a class="ibtn primary" href="illust2.png" download="kospi200-illust-2.png">삽화 2 저장</a>
+  </div>
+
+  <div class="sec-title">3. 삽화 넣는 자리</div>
+  <div class="guide">
+    <div class="g">
+      <b>삽화 1</b> — Part A의 ‘1. 오늘 마트 가격표와 미래 날짜 예약 계약서’가 끝나고<br>
+      <b>‘2. 왜 오늘 가격과 한 달 뒤 예약 가격이 다를까’</b> 제목이 나오기 직전<br>
+      <span>본문에 넣어 둔 <code>[삽화 1 들어갈 자리: 오늘 가격표 vs 미래 예약 계약서]</code> 줄 자리에 그림을 넣고, 그 안내 줄은 지우세요.</span>
+    </div>
+    <div class="g">
+      <b>삽화 2</b> — Part B의 ‘2. 만기일 최종결제가격과 두 지수가 하나로 만나는 이유’가 끝나고<br>
+      <b>‘3. 승수 25만 원 기준에서 괴리를 놓쳤을 때 생기는 실전 함정 2가지’</b> 제목이 나오기 직전<br>
+      <span>본문에 넣어 둔 <code>[삽화 2 들어갈 자리: 만기일 두 지수의 수렴]</code> 줄 자리에 그림을 넣고, 그 안내 줄은 지우세요.</span>
+    </div>
+    <div class="g">
+      <b>나머지</b> — ‘3. 실전 함정 2가지’부터 결론까지는 글만 이어집니다.<br>
+      <span>사진을 더 넣지 않아도 모바일에서 읽기 편합니다.</span>
+    </div>
+  </div>
+
+  <div class="sec-title">4. 붙여넣을 글</div>
+
+  <div class="box">
+    <div class="label">제목</div>
+    <p class="txt">코스피200 현물 지수와 선물 지수 차이 완벽 정리: 베이시스부터 만기일 최종결제까지</p>
+  </div>
+
+  <div class="box scroll">
+    <div class="label">본문</div>
+    <p class="txt">코스피200 시장을 처음 접할 때 가장 많이 헷갈리는 지점이 현물(現物) 지수와 선물(先物) 지수입니다. 이름은 비슷하지만 두 지수가 움직이는 원리와 만기(滿期)가 다가올 때의 성질은 분명히 다릅니다. 오늘은 이 두 지수의 근본적인 차이부터 실전에서 꼭 챙겨야 할 함정까지 짚어보겠습니다.
+
+Part A. 생활 비유로 이해하는 현물과 선물
+
+1. 오늘 마트 가격표와 미래 날짜 예약 계약서
+동네 마트에 가서 사과 한 상자를 3만 원에 사서 바로 들고 나옵니다. 이것이 현물입니다. 지금 당장 눈앞에 있는 물건의 오늘 가격표이며, 돈을 주면 물건이 즉시 내 손에 들어옵니다. 코스피200 현물 지수는 삼성전자 같은 대표 기업 200곳의 주식을 지금 당장 시장에서 거래할 때의 평균 몸값입니다.
+
+반면 한 달 뒤에 열릴 행사용으로 사과 한 상자를 3만 500원에 미리 사두기로 약속하고 계약서만 씁니다. 이것이 선물입니다. 물건은 한 달 뒤에 주고받지만, 가격만 오늘 미리 정해두는 미래 날짜 예약 계약서입니다. 코스피200 선물 지수는 미래의 특정 날짜(만기일)에 코스피200 지수를 얼마에 정산하기로 미리 약속했는지를 보여주는 가격표입니다.
+
+[삽화 1 들어갈 자리: 오늘 가격표 vs 미래 예약 계약서]
+
+2. 왜 오늘 가격과 한 달 뒤 예약 가격이 다를까
+오늘 당장 사과를 사는 사람은 지금 3만 원을 바로 내야 합니다. 하지만 한 달 뒤에 사과를 받기로 약속한 사람은 한 달 동안 3만 원을 은행에 넣어 이자를 받을 수 있습니다. 반대로 사과 농장 주인은 한 달 동안 사과가 상하지 않게 창고에 보관해야 하고, 그 사이 나올 수익을 미리 계산합니다. 이 때문에 오늘 가격표(현물)와 예약 계약서(선물) 사이에는 자연스럽게 가격 차이가 생깁니다.
+
+Part B. 실전과 제도로 보는 현물과 선물의 심화 원리
+
+1. 베이시스와 콘탱고, 백워데이션이 생기는 이유
+시장에서는 선물 가격에서 현물 가격을 뺀 값을 베이시스라고 부릅니다.
+베이시스 = 선물 지수 - 현물 지수
+
+이 베이시스가 플러스(+)인지 마이너스(-)인지에 따라 시장 상태를 두 가지로 나눕니다.
+첫째, 선물 가격이 현물보다 높은 상태(베이시스 플러스)를 콘탱고라고 합니다. 예를 들어 현물 지수가 780.00포인트인데 선물 지수가 781.20포인트라면 베이시스는 +1.20포인트의 콘탱고 상태입니다. 이론적으로 선물 가격은 현물 가격에 만기까지 남은 기간의 이자 비용(금리)을 더하고, 그 기간 동안 예상되는 주식 배당금을 빼서 계산합니다. 보통은 금리가 배당보다 크거나 비슷하기 때문에 선물이 현물보다 조금 더 비싼 콘탱고 상태가 정상에 가깝습니다.
+둘째, 선물 가격이 현물보다 낮은 상태(베이시스 마이너스)를 백워데이션이라고 합니다. 예를 들어 현물 지수는 780.00포인트인데 선물 지수가 778.50포인트라면 베이시스는 -1.50포인트의 백워데이션 상태입니다. 12월 결산 법인의 배당락이 다가와 예상 배당금이 이자보다 커지거나, 시장 참가자들이 앞으로 주가가 크게 내릴 것이라고 강하게 베팅하며 선물을 투매할 때 백워데이션이 나타납니다.
+
+2. 만기일 최종결제가격과 두 지수가 하나로 만나는 이유
+한국거래소(KRX) 규정상 코스피200 정기 선물의 최종거래일(만기일)은 3월, 6월, 9월, 12월의 두 번째 목요일입니다. 이날은 미래의 약속을 실제로 정산하는 날입니다.
+
+이날 선물의 최종결제가격은 선물 시장의 마지막 거래 가격이 아니라, 현물 코스피200 지수의 장 마감 동시호가(15시 20분부터 15시 30분까지)를 반영한 공식 종가로 결정됩니다. 선물은 어디까지나 현물을 기준으로 만든 파생상품이기 때문에, 정산 기준을 현물 200개 종목의 최종 마감 가격에 맞추어 가격 왜곡을 막는 것입니다.
+
+만기일이 되면 미래까지 남은 날짜가 0일이 됩니다. 이자도 0, 앞으로 나올 배당도 0이 됩니다. 시간 차이가 사라지면서 베이시스는 자연스럽게 0으로 수렴합니다. 만약 만기일 마감 직전에도 선물과 현물 사이에 가격 차이가 남아 있다면, 기관과 외국인의 차익거래 프로그램이 싼 쪽을 사고 비싼 쪽을 팔아 즉시 무위험 수익을 챙기려 들기 때문에 두 지수는 결국 만기일 종가에서 하나로 만나게 됩니다.
+
+[삽화 2 들어갈 자리: 만기일 두 지수의 수렴]
+
+3. 승수 25만 원 기준에서 괴리를 놓쳤을 때 생기는 실전 함정 2가지
+코스피200 정규 선물 1계약의 거래 승수는 1포인트당 25만 원입니다(미니 코스피200 선물은 1포인트당 5만 원). 정규 선물 기준으로 지수가 1포인트만 움직여도 계좌에서 25만 원이 오르내립니다. 이 큰 레버리지 속에서 현물과 선물의 괴리(乖離)를 무시하고 매매하면 다음과 같은 함정에 빠집니다.
+
+첫째, 현물 지수만 보고 선물 진입 타이밍을 잡는 함정입니다.
+현물 지수는 전일 종가 대비 오르고 있는데 베이시스가 급격히 줄어들어 선물은 제자리걸음이거나 오히려 밀리는 경우가 잦습니다. 이때 현물 상승만 보고 선물을 추격 매수하면, 지수가 오르는데도 내 선물 계좌는 손실이 나는 상황을 겪게 됩니다. 1포인트당 25만 원이므로 베이시스가 0.4포인트만 불리하게 꺾여도 1계약당 10만 원의 평가손실이 순식간에 발생합니다.
+
+둘째, 만기 주간과 배당 시즌의 베이시스 착시 함정입니다.
+만기 주간에 접어들거나 연말 배당 시즌이 되면 현물과 선물의 이론 가격 차이가 크게 요동칩니다. 평소 보던 선물 차트의 지지선과 저항선만 믿고 대응하면, 실제 수급 변화가 아니라 베이시스 축소나 배당락 반영 때문에 가격이 밀리는 것을 추세 하락으로 착각해 억울한 손절을 하기 쉽습니다. 반대로 현물은 이미 저점을 깼는데 선물이 버티는 듯한 착시에 속아 물타기를 하다가 큰 손실로 이어지기도 합니다.
+
+결론: 현물은 시장의 실제 체온계이고 선물은 시장의 심리와 이자가 섞인 온도계이므로, 두 지수의 차이(베이시스)를 함께 읽어야 비로소 가격의 진짜 방향이 보입니다.
+
+(※ 본 글은 코스피200 선물과 현물의 제도 및 원리에 대한 정보 제공 목적이며, 투자 원금 손실 가능성이 있습니다. 모든 매매의 최종 판단과 책임은 투자자 본인에게 있습니다.)
+
+▶ 가격 포럼(네이버 카페): https://cafe.naver.com/ds2fnj10
+▶ 유튜브 케비라: https://www.youtube.com/@Kebira73</p>
+  </div>
+
+  <div class="box">
+    <div class="label">태그</div>
+    <p class="txt">#코스피200 #코스피200선물 #코스피200현물 #선물현물차이 #베이시스 #콘탱고 #백워데이션 #선물만기일 #최종결제가격 #헷지라이브</p>
+  </div>
+
+  <div class="foot">
+    코스피200 현물·선물 논고 원고 그대로입니다.<br>
+    삽화 2장은 ‘삽화 1 저장’·‘삽화 2 저장’으로 내려받아 본문 해당 자리에 넣으세요.
+  </div>
+</div>
+
+<div class="toast" id="toast">복사되었습니다</div>
+
+<div class="src" id="src-title">코스피200 현물 지수와 선물 지수 차이 완벽 정리: 베이시스부터 만기일 최종결제까지</div>
+<div class="src" id="src-body">코스피200 시장을 처음 접할 때 가장 많이 헷갈리는 지점이 현물(現物) 지수와 선물(先物) 지수입니다. 이름은 비슷하지만 두 지수가 움직이는 원리와 만기(滿期)가 다가올 때의 성질은 분명히 다릅니다. 오늘은 이 두 지수의 근본적인 차이부터 실전에서 꼭 챙겨야 할 함정까지 짚어보겠습니다.
+
+Part A. 생활 비유로 이해하는 현물과 선물
+
+1. 오늘 마트 가격표와 미래 날짜 예약 계약서
+동네 마트에 가서 사과 한 상자를 3만 원에 사서 바로 들고 나옵니다. 이것이 현물입니다. 지금 당장 눈앞에 있는 물건의 오늘 가격표이며, 돈을 주면 물건이 즉시 내 손에 들어옵니다. 코스피200 현물 지수는 삼성전자 같은 대표 기업 200곳의 주식을 지금 당장 시장에서 거래할 때의 평균 몸값입니다.
+
+반면 한 달 뒤에 열릴 행사용으로 사과 한 상자를 3만 500원에 미리 사두기로 약속하고 계약서만 씁니다. 이것이 선물입니다. 물건은 한 달 뒤에 주고받지만, 가격만 오늘 미리 정해두는 미래 날짜 예약 계약서입니다. 코스피200 선물 지수는 미래의 특정 날짜(만기일)에 코스피200 지수를 얼마에 정산하기로 미리 약속했는지를 보여주는 가격표입니다.
+
+[삽화 1 들어갈 자리: 오늘 가격표 vs 미래 예약 계약서]
+
+2. 왜 오늘 가격과 한 달 뒤 예약 가격이 다를까
+오늘 당장 사과를 사는 사람은 지금 3만 원을 바로 내야 합니다. 하지만 한 달 뒤에 사과를 받기로 약속한 사람은 한 달 동안 3만 원을 은행에 넣어 이자를 받을 수 있습니다. 반대로 사과 농장 주인은 한 달 동안 사과가 상하지 않게 창고에 보관해야 하고, 그 사이 나올 수익을 미리 계산합니다. 이 때문에 오늘 가격표(현물)와 예약 계약서(선물) 사이에는 자연스럽게 가격 차이가 생깁니다.
+
+Part B. 실전과 제도로 보는 현물과 선물의 심화 원리
+
+1. 베이시스와 콘탱고, 백워데이션이 생기는 이유
+시장에서는 선물 가격에서 현물 가격을 뺀 값을 베이시스라고 부릅니다.
+베이시스 = 선물 지수 - 현물 지수
+
+이 베이시스가 플러스(+)인지 마이너스(-)인지에 따라 시장 상태를 두 가지로 나눕니다.
+첫째, 선물 가격이 현물보다 높은 상태(베이시스 플러스)를 콘탱고라고 합니다. 예를 들어 현물 지수가 780.00포인트인데 선물 지수가 781.20포인트라면 베이시스는 +1.20포인트의 콘탱고 상태입니다. 이론적으로 선물 가격은 현물 가격에 만기까지 남은 기간의 이자 비용(금리)을 더하고, 그 기간 동안 예상되는 주식 배당금을 빼서 계산합니다. 보통은 금리가 배당보다 크거나 비슷하기 때문에 선물이 현물보다 조금 더 비싼 콘탱고 상태가 정상에 가깝습니다.
+둘째, 선물 가격이 현물보다 낮은 상태(베이시스 마이너스)를 백워데이션이라고 합니다. 예를 들어 현물 지수는 780.00포인트인데 선물 지수가 778.50포인트라면 베이시스는 -1.50포인트의 백워데이션 상태입니다. 12월 결산 법인의 배당락이 다가와 예상 배당금이 이자보다 커지거나, 시장 참가자들이 앞으로 주가가 크게 내릴 것이라고 강하게 베팅하며 선물을 투매할 때 백워데이션이 나타납니다.
+
+2. 만기일 최종결제가격과 두 지수가 하나로 만나는 이유
+한국거래소(KRX) 규정상 코스피200 정기 선물의 최종거래일(만기일)은 3월, 6월, 9월, 12월의 두 번째 목요일입니다. 이날은 미래의 약속을 실제로 정산하는 날입니다.
+
+이날 선물의 최종결제가격은 선물 시장의 마지막 거래 가격이 아니라, 현물 코스피200 지수의 장 마감 동시호가(15시 20분부터 15시 30분까지)를 반영한 공식 종가로 결정됩니다. 선물은 어디까지나 현물을 기준으로 만든 파생상품이기 때문에, 정산 기준을 현물 200개 종목의 최종 마감 가격에 맞추어 가격 왜곡을 막는 것입니다.
+
+만기일이 되면 미래까지 남은 날짜가 0일이 됩니다. 이자도 0, 앞으로 나올 배당도 0이 됩니다. 시간 차이가 사라지면서 베이시스는 자연스럽게 0으로 수렴합니다. 만약 만기일 마감 직전에도 선물과 현물 사이에 가격 차이가 남아 있다면, 기관과 외국인의 차익거래 프로그램이 싼 쪽을 사고 비싼 쪽을 팔아 즉시 무위험 수익을 챙기려 들기 때문에 두 지수는 결국 만기일 종가에서 하나로 만나게 됩니다.
+
+[삽화 2 들어갈 자리: 만기일 두 지수의 수렴]
+
+3. 승수 25만 원 기준에서 괴리를 놓쳤을 때 생기는 실전 함정 2가지
+코스피200 정규 선물 1계약의 거래 승수는 1포인트당 25만 원입니다(미니 코스피200 선물은 1포인트당 5만 원). 정규 선물 기준으로 지수가 1포인트만 움직여도 계좌에서 25만 원이 오르내립니다. 이 큰 레버리지 속에서 현물과 선물의 괴리(乖離)를 무시하고 매매하면 다음과 같은 함정에 빠집니다.
+
+첫째, 현물 지수만 보고 선물 진입 타이밍을 잡는 함정입니다.
+현물 지수는 전일 종가 대비 오르고 있는데 베이시스가 급격히 줄어들어 선물은 제자리걸음이거나 오히려 밀리는 경우가 잦습니다. 이때 현물 상승만 보고 선물을 추격 매수하면, 지수가 오르는데도 내 선물 계좌는 손실이 나는 상황을 겪게 됩니다. 1포인트당 25만 원이므로 베이시스가 0.4포인트만 불리하게 꺾여도 1계약당 10만 원의 평가손실이 순식간에 발생합니다.
+
+둘째, 만기 주간과 배당 시즌의 베이시스 착시 함정입니다.
+만기 주간에 접어들거나 연말 배당 시즌이 되면 현물과 선물의 이론 가격 차이가 크게 요동칩니다. 평소 보던 선물 차트의 지지선과 저항선만 믿고 대응하면, 실제 수급 변화가 아니라 베이시스 축소나 배당락 반영 때문에 가격이 밀리는 것을 추세 하락으로 착각해 억울한 손절을 하기 쉽습니다. 반대로 현물은 이미 저점을 깼는데 선물이 버티는 듯한 착시에 속아 물타기를 하다가 큰 손실로 이어지기도 합니다.
+
+결론: 현물은 시장의 실제 체온계이고 선물은 시장의 심리와 이자가 섞인 온도계이므로, 두 지수의 차이(베이시스)를 함께 읽어야 비로소 가격의 진짜 방향이 보입니다.
+
+(※ 본 글은 코스피200 선물과 현물의 제도 및 원리에 대한 정보 제공 목적이며, 투자 원금 손실 가능성이 있습니다. 모든 매매의 최종 판단과 책임은 투자자 본인에게 있습니다.)
+
+▶ 가격 포럼(네이버 카페): https://cafe.naver.com/ds2fnj10
+▶ 유튜브 케비라: https://www.youtube.com/@Kebira73</div>
+<div class="src" id="src-tags">#코스피200 #코스피200선물 #코스피200현물 #선물현물차이 #베이시스 #콘탱고 #백워데이션 #선물만기일 #최종결제가격 #헷지라이브</div>
+
+<script>
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+
+function showToast(msg, warn) {
+  toastEl.textContent = msg;
+  toastEl.classList.toggle('warn', !!warn);
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
+}
+
+function src(k) {
+  const el = document.getElementById('src-' + k);
+  return el ? el.textContent : '';
+}
+
+async function copyText(val) {
+  try {
+    await navigator.clipboard.writeText(val);
+    return true;
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = val;
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, val.length);
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+const LABELS = { title: '제목 복사', body: '본문 복사', tags: '태그 복사' };
+const DONE = { title: '제목', body: '본문', tags: '태그' };
+
+document.querySelectorAll('.cbtn[data-k]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const k = btn.dataset.k;
+    const ok = await copyText(src(k));
+    if (ok) {
+      btn.classList.add('ok');
+      btn.textContent = DONE[k] + ' 복사 완료 ✓';
+      showToast(DONE[k] + ' 복사 완료!');
+    } else {
+      showToast('복사가 막혔습니다. 아래 글을 길게 눌러 복사하세요.', true);
+    }
+    setTimeout(() => {
+      btn.classList.remove('ok');
+      btn.textContent = LABELS[k];
+    }, 1700);
+  });
+});
+</script>
+</body>
+</html>
