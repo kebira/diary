@@ -21,9 +21,9 @@
 <body>
 <div class="wrap">
   <h1>📊 옵션 시세표 전광판</h1>
-  <p class="sub">시가 0.50~8.00 전체 (콜 56 · 풋 47, 시가 오름차순) · 선물 전일 비교·미니 차트 포함</p>
+  <p class="sub">시가 0.50~8.00 전체 (콜 57 · 풋 47, 시가 오름차순) · 선물 전일 비교·미니 차트 포함</p>
   <div class="btns">
-    <a class="btn btn-primary" href="board.png" download="옵션시세표전광판-20261223.png">갤러리 저장</a>
+    <a class="btn btn-primary" href="board.png" download="옵션시세표전광판-20261224.png">갤러리 저장</a>
     <button class="btn btn-sub" onclick="shareImg()">공유 저장</button>
   </div>
   <div class="btns">
@@ -36,9 +36,9 @@
 </div>
 <script>
 const DATA = {
-  t: '옵션 시세표 전광판 (2026.12.23 수)',
-  b: '2026년 12월 23일 (수) 코스피200 정규장 마감 기준 옵션 시세표 전광판입니다.\n\n[코스피200 선물 202703]\n• 종가: 790.20 (▲4.75)\n• 시가: 786.50 / 고가: 809.25 / 저가: 784.60\n• 당일 진폭: 24.65p (27p 기준보다 2.35p 좁음)\n• 전일(12-22) 대비: 종가 ▲4.75 · 시가 ▼14.25 · 고가 ▲1.60 · 저가 ▲2.40 · 진폭 ▼0.80p\n• ±27p 대응선: 상단 812.45 (고가 3.20p 미달) / 하단 758.45 (저가 26.15p 위)\n\n[옵션 시세표 기준]\n• 시가 0.50 ~ 8.00 전체 종목 (시가 오름차순)\n• 콜(CALL) 56종목 · 풋(PUT) 47종목\n• 콜 최대 거래: 900콜 8,280계약 · 950콜 5,411계약 · 930콜 1,174계약\n• 풋 최대 거래: 605풋 5,779계약 · 650풋 3,562계약 · 700풋 2,410계약\n• 총 거래량: 콜 29,470 · 풋 18,078\n\n▶ 가격 포럼(네이버 카페): https://cafe.naver.com/ds2fnj10\n▶ 유튜브 케비라: https://www.youtube.com/@Kebira73',
-  g: '#옵션시세표전광판 #코스피200옵션 #코스피200선물 #12월23일증시 #장마감시황 #헷지라이브'
+  t: '옵션 시세표 전광판 (2026.12.24 목)',
+  b: '2026년 12월 24일 (목) 코스피200 정규장 마감 기준 옵션 시세표 전광판입니다.\n\n[코스피200 선물 202703]\n• 종가: 796.75 (▲6.55)\n• 시가: 803.00 / 고가: 807.20 / 저가: 794.25\n• 당일 진폭: 12.95p (27p 기준보다 14.05p 좁음)\n• 전일(12-23) 대비: 종가 ▲6.55 · 시가 ▲16.50 · 고가 ▼2.05 · 저가 ▲9.65 · 진폭 ▼11.70p\n• ±27p 대응선: 상단 817.20 (고가 10.00p 미달) / 하단 763.20 (저가 31.05p 위)\n\n[옵션 시세표 기준]\n• 시가 0.50 ~ 8.00 전체 종목 (시가 오름차순)\n• 콜(CALL) 57종목 · 풋(PUT) 47종목\n• 콜 최대 거래: 900콜 7,714계약 · 950콜 5,785계약 · 1000콜 3,125계약\n• 풋 최대 거래: 605풋 5,804계약 · 700풋 3,946계약 · 650풋 3,437계약\n• 총 거래량: 콜 29,222 · 풋 19,447\n\n▶ 가격 포럼(네이버 카페): https://cafe.naver.com/ds2fnj10\n▶ 유튜브 케비라: https://www.youtube.com/@Kebira73',
+  g: '#옵션시세표전광판 #코스피200옵션 #코스피200선물 #12월24일증시 #장마감시황 #헷지라이브'
 };
 async function copyText(k, label) {
   const m = document.getElementById('msg');
@@ -60,7 +60,7 @@ async function shareImg() {
   try {
     const res = await fetch('board.png');
     const blob = await res.blob();
-    const file = new File([blob], '옵션시세표전광판-20261223.png', { type: 'image/png' });
+    const file = new File([blob], '옵션시세표전광판-20261224.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: '옵션 시세표 전광판' });
       m.textContent = '공유 창에서 저장을 선택하세요.';
