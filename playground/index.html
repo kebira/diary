@@ -128,7 +128,7 @@
   }
   .slide-hint b { color: #ffe600; }
 
-  .row-btns { display: grid; grid-template-columns: .92fr 1.12fr .86fr 1.12fr .92fr; gap: 6px; width: 100%; }
+  .row-btns { display: grid; grid-template-columns: .86fr 1.1fr 1.12fr 1fr .86fr; gap: 6px; width: 100%; }
   button { font-family: inherit; cursor: pointer; }
   .cab-btn {
     height: 100px; padding: 0 2px; border-radius: 18px; border: 1px solid #05020f;
@@ -137,7 +137,20 @@
     background: linear-gradient(180deg, #ffe95c, #ffb300);
   }
   .cab-btn.start { background: linear-gradient(180deg, #8dff9e, #00c853); color: #03240f; }
-  .cab-btn.bomb { background: linear-gradient(180deg, #7df9ff, #0091ea); color: #021624; }
+  .cab-btn.bomb { background: linear-gradient(180deg, #7df9ff, #0091ea); color: #021624; font-size: clamp(12px, 3.4vw, 15px); letter-spacing: -.04em; }
+  .cab-btn.bomb.locked { filter: saturate(.45) brightness(.82); }
+  .cab-btn.bomb.done { background: linear-gradient(180deg, #d9d9e6, #8f8fa8); color: #1b1b2a; }
+
+  /* 짧은 안내 토스트 */
+  .toast {
+    position: fixed; left: 50%; bottom: 40vh; transform: translate(-50%, 10px); z-index: 30;
+    max-width: 90vw; padding: 9px 16px; border-radius: 16px;
+    background: rgba(8, 4, 26, .94); border: 1px solid rgba(125, 249, 255, .55);
+    color: #fff; font-size: 14px; font-weight: 800; line-height: 1.3; text-align: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,.5); pointer-events: none;
+    opacity: 0; transition: opacity .16s ease, transform .16s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .cab-btn.small { background: linear-gradient(180deg, #e6e2ff, #a99bff); }
   .cab-btn:active { filter: brightness(1.2); transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
 
@@ -173,7 +186,7 @@
       <div class="hud-cell"><span class="hud-label">SCORE</span><span class="hud-val" id="hudScore">000000</span></div>
       <div class="hud-cell hi"><span class="hud-label">HI-SCORE</span><span class="hud-val" id="hudHi">000000</span></div>
       <div class="hud-cell stg right"><span class="hud-label">STAGE</span><span class="hud-val" id="hudStage">1</span></div>
-      <div class="hud-cell pwr right"><span class="hud-label">PWR</span><span class="hud-val" id="hudPwr">1</span></div>
+      <div class="hud-cell pwr right"><span class="hud-label">PWR</span><span class="hud-val" id="hudPwr">1/3</span></div>
     </div>
   </header>
 
@@ -197,12 +210,13 @@
     <div class="row-btns">
       <button class="cab-btn" id="coinBtn" type="button">동전</button>
       <button class="cab-btn start" id="startBtn" type="button">▶ 시작</button>
-      <button class="cab-btn bomb" id="bombBtn" type="button">폭탄</button>
+      <button class="cab-btn bomb locked" id="bombBtn" type="button">폭탄 0/3</button>
       <button class="cab-btn small" id="pauseBtn" type="button">일시정지</button>
       <button class="cab-btn small" id="soundBtn" type="button">소리 켬</button>
     </div>
   </section>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -310,16 +324,20 @@
   }
 
 
-  /* ---------- 소리 (효과음 + 7080 밴드 음악) ---------- */
-  var audio = null, master = null, musicBus = null, leadBus = null, soundOn = true, noiseBuf = null, echoNode = null;
+  /* ---------- 소리 (효과음 + 7080 밴드 음악, v4: 103 BPM·패드·오블리가토·카팅/셰이커) ---------- */
+  var audio = null, master = null, comp = null, musicBus = null, leadBus = null, soundOn = true, noiseBuf = null, echoNode = null;
   var MUSIC_LEVEL = 0.7; /* 총알 소리를 100으로 보면 음악은 70 */
   function initAudio() {
     try {
       if (!audio) {
         audio = new (window.AudioContext || window.webkitAudioContext)();
+        /* 마스터 압축기: 악기가 늘어나도 찢어지지 않게 음량을 고르게 합니다 */
+        comp = audio.createDynamicsCompressor();
+        comp.threshold.value = -18; comp.knee.value = 22; comp.ratio.value = 6; comp.attack.value = 0.004; comp.release.value = 0.18;
         master = audio.createGain();
-        master.gain.value = 0.95;
-        master.connect(audio.destination);
+        master.gain.value = 0.9;
+        master.connect(comp);
+        comp.connect(audio.destination);
         /* 음악 전용 통로: 총알 소리(100)보다 30% 작게 70으로 맞춥니다 */
         musicBus = audio.createGain();
         musicBus.gain.value = MUSIC_LEVEL;
@@ -397,8 +415,9 @@
        ⑥ 첼로        - 베이스 라인 (활로 긋는 느린 어택 + 비브라토)
      구성: A(1~8) - A'(9~16) - B(17~24) - A''(25~32)
      모든 악기는 음악 버스 0.7을 거쳐 총알 소리(100)보다 30% 작은 70으로 나갑니다. */
-  var BPM = 120;
-  var STEP = 60 / BPM / 4; /* 16분음표 하나 = 0.125초, 한 마디 8칸 = 1초 */
+  var BGM_BPM = 103; /* 모든 곡 공통 템포 103 BPM */
+  var BPM = BGM_BPM;
+  var STEP = 60 / BPM / 4; /* 16분음표 하나 = 60/103/4초, 한 마디(2/4) = 2박 */
   var CH = {
     Am: { bass: [45, 52], tones: [57, 60, 64] },
     Dm: { bass: [50, 45], tones: [57, 62, 65] },
@@ -540,25 +559,82 @@
       [[0,71,2,0],[2,76,2,0],[4,80,2,0],[6,76,2,0]],
       [[0,69,4,-1],[4,76,2,0],[6,81,2,0]] ] }
   ];
-  function curSong() { return SONGS[(stage - 1) % 10]; }
+  /* BGM 10곡: 모두 같은 템포 103 BPM, 스테이지마다 다른 곡이 나옵니다 */
+  var BGM = [
+    { name: "보랏빛 우주", bpm: 103, chords: CHORD_SEQ, bars: MELODY },
+    { name: "푸른 파도", bpm: 103, chords: SONGS[1].chords, bars: SONGS[1].bars },
+    { name: "붉은 노을", bpm: 103, chords: SONGS[2].chords, bars: SONGS[2].bars },
+    { name: "초록 숲", bpm: 103, chords: SONGS[3].chords, bars: SONGS[3].bars },
+    { name: "황금 사막", bpm: 103, chords: SONGS[4].chords, bars: SONGS[4].bars },
+    { name: "분홍 벚꽃", bpm: 103, chords: SONGS[5].chords, bars: SONGS[5].bars },
+    { name: "얼음 하늘", bpm: 103, chords: SONGS[6].chords, bars: SONGS[6].bars },
+    { name: "검붉은 용암", bpm: 103, chords: SONGS[7].chords, bars: SONGS[7].bars },
+    { name: "청록 심해", bpm: 103, chords: SONGS[8].chords, bars: SONGS[8].bars },
+    { name: "황금 왕좌", bpm: 103, chords: SONGS[9].chords, bars: SONGS[9].bars }
+  ];
+  function curBgm() { return BGM[bgmIdx >= 0 && bgmIdx < BGM.length ? bgmIdx : 0]; }
   function chordForBar(bar) {
-    var song = curSong();
-    return song ? CH[song.chords[bar % 8]] : CHORDS[bar];
+    var g = curBgm();
+    return CH[g.chords[bar % g.chords.length]];
   }
   function melodyForBar(bar) {
-    var song = curSong();
-    if (!song) return MELODY[bar];
+    var g = curBgm();
+    if (g.bars.length >= 32) return g.bars[bar % g.bars.length];
     if (bar >= 24 && bar % 8 === 7) return [[0, 69, 7, -1]]; /* 마지막 소절 맺음 */
-    return song.bars[bar % 8];
+    return g.bars[bar % 8];
   }
+  /* 곡 고르기: (stage-1) % 10 기본, 직전에 나온 곡과 겹치면 다음 곡으로 넘깁니다 */
+  function pickBgmIdx(stageNum, prevIdx) {
+    var n = BGM.length;
+    var idx = (Math.max(1, stageNum) - 1) % n;
+    if (idx === prevIdx) idx = (idx + 1) % n;
+    return idx;
+  }
+  var bgmIdx = -1, lastBgmIdx = -1, bgmActive = false, bgmStopCount = 0;
   var bgmBar = 0, bgmStep = 0, bgmNext = 0;
-  function restartMusic(delay) {
+  var bgmSrcs = []; /* 지금 울리거나 예약된 BGM 소리들 — stopBgm()이 한 번에 멈춥니다 */
+  function trackSrc(node, endT) {
+    bgmSrcs.push({ n: node, end: endT });
+    if (bgmSrcs.length > 400 && audio) {
+      var now = audio.currentTime;
+      bgmSrcs = bgmSrcs.filter(function (x) { return x.end > now - 0.1; });
+    }
+  }
+  function playBgm(stageNum, delay) {
+    var idx = pickBgmIdx(stageNum, lastBgmIdx);
+    bgmIdx = idx; lastBgmIdx = idx;
     bgmBar = 0; bgmStep = 0;
-    bgmNext = audio ? audio.currentTime + (delay || 0.12) : 0;
+    bgmActive = true;
+    if (audio) {
+      var now = audio.currentTime, d = delay === undefined ? 0.06 : delay;
+      if (musicBus) {
+        try {
+          musicBus.gain.cancelScheduledValues(now);
+          musicBus.gain.setValueAtTime(MUSIC_LEVEL, now);
+        } catch (e) {}
+      }
+      bgmNext = now + d;
+    } else bgmNext = 0;
+  }
+  function stopBgm() { /* 배경음악 완전 정지: 예약된 소리까지 모두 멈추고 음악 통로를 닫습니다 */
+    bgmActive = false;
+    bgmNext = 0;
+    if (!audio) return;
+    var now = audio.currentTime;
+    for (var i = 0; i < bgmSrcs.length; i++) { try { bgmSrcs[i].n.stop(0); } catch (e) {} }
+    bgmSrcs = [];
+    if (musicBus) {
+      try {
+        musicBus.gain.cancelScheduledValues(now);
+        musicBus.gain.setValueAtTime(musicBus.gain.value, now);
+        musicBus.gain.linearRampToValueAtTime(0.0001, now + 0.025);
+      } catch (e) { musicBus.gain.value = 0.0001; }
+    }
+    bgmStopCount++;
   }
   function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-  /* 악기 음색 합성: kind = sax | violin | trumpet | organ | accordion | cello */
+  /* 악기 음색 합성: kind = sax | violin | trumpet | organ | accordion | cello | pad | brass | guitar */
   var distCurve = null;
   function getDistCurve() {
     if (distCurve) return distCurve;
@@ -574,10 +650,10 @@
     if (!audio || !soundOn) return;
     var f = midiHz(midi);
     var out = audio.createGain(); /* 음량 봉투 */
-    var attack = kind === "cello" ? 0.09 : kind === "organ" ? 0.012 :
-                 kind === "sax" ? 0.035 : kind === "trumpet" ? 0.04 : 0.028;
+    var attack = kind === "cello" ? 0.09 : kind === "pad" ? 0.22 : kind === "organ" ? 0.012 :
+                 kind === "sax" ? 0.035 : kind === "brass" ? 0.022 : kind === "guitar" ? 0.008 : kind === "trumpet" ? 0.04 : 0.028;
     attack = Math.min(attack, dur * 0.4);
-    var release = Math.min(0.09, dur * 0.35);
+    var release = kind === "pad" ? Math.min(0.42, dur * 0.3) : Math.min(0.09, dur * 0.35);
     out.gain.setValueAtTime(0.0001, t);
     out.gain.linearRampToValueAtTime(vol, t + attack);
     out.gain.setValueAtTime(vol, Math.max(t + attack, t + dur - release));
@@ -593,6 +669,7 @@
     if (kind === "violin") { lfoRate = 5.6; lfoDepth = 0.0075; }
     if (kind === "trumpet") { lfoRate = 5.0; lfoDepth = 0.004; }
     if (kind === "cello") { lfoRate = 4.8; lfoDepth = 0.005; }
+    if (kind === "brass") { lfoRate = 5.0; lfoDepth = 0.004; }
     if (kind === "organ" || kind === "accordion") {
       /* 오르간 레슬리 / 아코디언 풀무: 음량이 살랑살랑 흔들립니다 */
       var tlfo = audio.createOscillator(), tg = audio.createGain();
@@ -622,6 +699,7 @@
         lfo.start(t); lfo.stop(t + dur + 0.03);
       }
       o.start(t); o.stop(t + dur + 0.03);
+      trackSrc(o, t + dur + 0.03);
       return { osc: o, gain: g };
     }
     function lowpass(freq, q) {
@@ -642,7 +720,7 @@
         bf.frequency.value = Math.min(3200, f * 2.4); bf.Q.value = 1.6;
         var bg = audio.createGain(); bg.gain.value = 0.10;
         br.connect(bf); bf.connect(bg); bg.connect(trem);
-        br.start(t); br.stop(t + dur + 0.03);
+        br.start(t); br.stop(t + dur + 0.03); trackSrc(br, t + dur + 0.03);
       }
     } else if (kind === "violin") {
       /* 전자바이올린: 살짝 일그러뜨려 7080 일렉 바이올린처럼 */
@@ -673,6 +751,23 @@
       v = makeOsc("sawtooth", 1, 0.55, -7); v.osc.connect(v.gain); v.gain.connect(accF);
       v = makeOsc("sawtooth", 1, 0.55, 7); v.osc.connect(v.gain); v.gain.connect(accF);
       v = makeOsc("square", 2, 0.14, 0); v.osc.connect(v.gain); v.gain.connect(accF);
+    } else if (kind === "pad") {
+      /* 따뜻한 오르간/신스 패드: 트라이앵글 화음 3성 + 사인 옥타브, 부드러운 로우패스 */
+      var padF = lowpass(1150, 0.5);
+      v = makeOsc("triangle", 1, 0.62, -5); v.osc.connect(v.gain); v.gain.connect(padF);
+      v = makeOsc("triangle", 1, 0.62, 5); v.osc.connect(v.gain); v.gain.connect(padF);
+      v = makeOsc("sine", 2, 0.16, 0); v.osc.connect(v.gain); v.gain.connect(padF);
+    } else if (kind === "brass") {
+      /* 브라스 오블리가토: 톱니파를 로우패스로 둥글게 깎아 짧게 응답 */
+      var brF = lowpass(Math.min(2400, f * 5), 1.3);
+      v = makeOsc("sawtooth", 1, 1, 0); v.osc.connect(v.gain); v.gain.connect(brF);
+      v = makeOsc("square", 1, 0.18, 0); v.osc.connect(v.gain); v.gain.connect(brF);
+    } else if (kind === "guitar") {
+      /* 리듬 기타 카팅: 아주 짧게 끊어 치는 코드 스트럼 */
+      var gtF = lowpass(Math.min(2000, f * 4.5), 1.1);
+      v = makeOsc("sawtooth", 1, 0.7, -4); v.osc.connect(v.gain); v.gain.connect(gtF);
+      v = makeOsc("square", 1, 0.3, 4); v.osc.connect(v.gain); v.gain.connect(gtF);
+      v = makeOsc("sawtooth", 2, 0.16, 0); v.osc.connect(v.gain); v.gain.connect(gtF);
     } else { /* cello */
       /* 첼로: 톱니파를 낮게 깎아 활 긋는 소리로 */
       var celF = lowpass(Math.min(900, f * 3.2), 0.9);
@@ -689,7 +784,27 @@
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(flt); flt.connect(g); g.connect(musicBus || master || audio.destination);
-    src.start(t); src.stop(t + dur + 0.02);
+    src.start(t); src.stop(t + dur + 0.02); trackSrc(src, t + dur + 0.02);
+  }
+  function shakerAt(t, vol) { /* 셰이커: 밴드패스 노이즈로 16분마다 사각사각 */
+    if (!audio || !soundOn || !noiseBuf) return;
+    var src = audio.createBufferSource(); src.buffer = noiseBuf;
+    var flt = audio.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = 6200; flt.Q.value = 1.4;
+    var g = audio.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+    src.connect(flt); flt.connect(g); g.connect(musicBus || master || audio.destination);
+    src.start(t); src.stop(t + 0.05); trackSrc(src, t + 0.05);
+  }
+  function openHatAt(t, vol) { /* 오픈 하이햇: 남아 있는 금속성 쉿 소리 */
+    if (!audio || !soundOn || !noiseBuf) return;
+    var src = audio.createBufferSource(); src.buffer = noiseBuf;
+    var flt = audio.createBiquadFilter(); flt.type = "highpass"; flt.frequency.value = 8200; flt.Q.value = 0.7;
+    var g = audio.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+    src.connect(flt); flt.connect(g); g.connect(musicBus || master || audio.destination);
+    src.start(t); src.stop(t + 0.15); trackSrc(src, t + 0.15);
   }
   function kickAt(t, vol) { /* 쿵 */
     if (!audio || !soundOn) return;
@@ -700,18 +815,22 @@
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
     o.connect(g); g.connect(musicBus || master || audio.destination);
-    o.start(t); o.stop(t + 0.2);
+    o.start(t); o.stop(t + 0.2); trackSrc(o, t + 0.2);
   }
   function scheduleStep(bar, step, t) {
     var ch = chordForBar(bar);
     var tr = themeTranspose(); /* 스테이지마다 조성이 바뀝니다 */
-    /* 하이햇: 8분음표로 착착, 2박(짝)에 강세 */
+    /* 하이햇: 8분음표로 착착, 2박(짝)에 강세 + 셰이커(16분) + 오픈 하이햇 */
     if (step % 2 === 0) noiseAt(t, 0.04, step === 4 ? 0.016 : 0.011, "highpass", 7500);
     if (step === 7) noiseAt(t, 0.03, 0.008, "highpass", 7500); /* 다음 마디로 넘기는 뒷박 */
-    /* 쿵: 1박 킥 + 첼로 근음 */
+    shakerAt(t, step % 2 === 0 ? 0.010 : 0.0055);              /* 셰이커: 16분마다 살랑 */
+    if (step === 6) openHatAt(t, 0.024);                        /* 오픈 하이햇: 뒷박 강세 */
+    /* 쿵: 1박 킥 + 첼로 근음 + 따뜻한 패드 코드 지속음 */
     if (step === 0) {
       kickAt(t, 0.055);
       playInst("cello", ch.bass[0] + tr, t, STEP * 3.7, 0.052, 0, null);
+      ch.tones.forEach(function (m) { playInst("pad", m + tr, t, STEP * 7.8, 0.026, 0, null); });
+      ch.tones.forEach(function (m) { playInst("pad", m + 12 + tr, t, STEP * 7.8, 0.009, 0, null); });
     }
     /* 짝: 2박 스네어 + 오르간 코드 찍기 + 첼로 5음 */
     if (step === 4) {
@@ -719,6 +838,10 @@
       noteAtSnareBody(t);
       ch.tones.forEach(function (m) { playInst("organ", m + tr, t, STEP * 2.7, 0.017, 0, null); });
       playInst("cello", ch.bass[1] + tr, t, STEP * 3.2, 0.044, 0, null);
+    }
+    /* 리듬 기타 카팅: 2·6칸에 짧게 끊어 치는 코드 스트럼 */
+    if (step === 2 || step === 6) {
+      ch.tones.forEach(function (m, mi) { playInst("guitar", m + tr, t + mi * 0.012, STEP * 0.62, 0.011, 0, null); });
     }
     /* 아코디언: 뒷박(1·3·5·7칸) 아르페지오 반주 */
     if (step % 2 === 1) {
@@ -732,6 +855,12 @@
     /* 홀수 마디 끝에는 다음 코드로 걸어 들어가는 첼로 */
     if (step === 7 && bar % 2 === 1)
       playInst("cello", chordForBar((bar + 1) % 32).bass[0] - 1 + tr, t, STEP * 0.95, 0.03, 0, null);
+    /* 브라스/색소폰 오블리가토: 4마디·구절 끝 응답 리프 (5·6·7칸) */
+    if (bar % 4 === 3 && step >= 5) {
+      var riff = [ch.tones[0] + 12, ch.tones[1] + 12, ch.tones[2] + 12];
+      var ridx = step - 5; /* 5·6·7칸 → 세 음 */
+      playInst("brass", riff[ridx] + tr, t, STEP * (ridx === 2 ? 1.35 : 0.9), 0.03, ridx === 2 ? -1 : 0, leadBus);
+    }
     /* 멜로디: 구간마다 악기가 바뀌고, 시작 악기는 스테이지마다 다릅니다 */
     var leadKinds = ["sax", "violin", "trumpet"];
     var rep8 = Math.floor(bar / 8);
@@ -752,10 +881,11 @@
     g.gain.setValueAtTime(0.018, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
     o.connect(g); g.connect(musicBus || master || audio.destination);
-    o.start(t); o.stop(t + 0.1);
+    o.start(t); o.stop(t + 0.1); trackSrc(o, t + 0.1);
   }
   function runBgm() {
-    if (!audio || !soundOn || state !== "playing") return;
+    if (!audio || !soundOn || !bgmActive || state !== "playing") return;
+    if (phase === "clear") return; /* 클리어 휴식 중에는 새 음을 예약하지 않습니다 */
     if (bgmNext < audio.currentTime) bgmNext = audio.currentTime + 0.06;
     while (bgmNext < audio.currentTime + 0.3) {
       scheduleStep(bgmBar, bgmStep, bgmNext);
@@ -766,8 +896,11 @@
 
   /* ---------- 게임 상태 ---------- */
   var state = "attract"; /* attract | playing | paused | gameover */
-  var credits = 0, score = 0, hiScore = 0, lives = 3, bombs = 3, stage = 1;
-  var power = 1, shield = false, shake = 0, flash = 0, banner = "", bannerT = 0;
+  var MAX_PWR = 3; /* 총알 최대 3발 하드 캡 */
+  var PWR_SCORE_2 = 1000, PWR_SCORE_3 = 3500; /* 누적 점수 업그레이드 기준 */
+  var BOMB_MAX = 3, BOMB_STEP = 300; /* 폭탄: 스테이지당 최대 3회, 300·600·900점 해금 */
+  var credits = 0, score = 0, hiScore = 0, lives = 3, stage = 1;
+  var power = 1, stageScore = 0, stageBombsUsed = 0, shield = false, shake = 0, flash = 0, banner = "", bannerT = 0;
   var bullets = [], ebullets = [], enemies = [], parts = [], items = [], texts = [], rings = [];
   var boss = null, spawnT = 0, waveN = 0, rowCursor = 0, kills = 0, killGoal = 18, bossSpawned = false, stageDone = false;
   var combo = 0, comboT = 0;
@@ -793,6 +926,16 @@
   var slideKnobEl = document.getElementById("slideKnob");
   var hudScoreEl = document.getElementById("hudScore"), hudHiEl = document.getElementById("hudHi");
   var hudStageEl = document.getElementById("hudStage"), hudPwrEl = document.getElementById("hudPwr");
+  var bombBtnEl = document.getElementById("bombBtn");
+  var toastEl = document.getElementById("toast"), toastTimer = 0;
+
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1300);
+  }
 
   function makeStars() {
     stars = [];
@@ -837,23 +980,23 @@
 
   /* 스테이지마다 화면·음악이 통째로 바뀝니다. 10단계를 넘으면 2회차로 같은 색이 돌아오되 더 빠르고 높은 조성으로 갑니다. */
   var THEMES = [
-    { name: "보랏빛 우주", bg: ["#0d0640", "#170b52", "#24106e"], planet: "#241056", planet2: "#33176e", ring: "rgba(255,45,149,.55)", planetPos: [462, 118, 44], accent: "#7df9ff", accent2: "#39ff6a", bullet: "#ffe600", ebullet: "#ff2d95", enemy: ["#39ff6a", "#ff4fd8", "#ff9100", "#ffe600"], stars: ["#ffffff", "#7df9ff", "#ffe600", "#ff9de2"], bpm: 120, transpose: 0, lead: 0 },
-    { name: "푸른 파도", bg: ["#021a33", "#063a5e", "#0a5a7a"], planet: "#0b3d66", planet2: "#12648f", ring: "rgba(125,249,255,.6)", planetPos: [84, 150, 38], accent: "#7df9ff", accent2: "#ffe600", bullet: "#aefcff", ebullet: "#ff5252", enemy: ["#2ee6a8", "#ffd54f", "#ff8a65", "#ffffff"], stars: ["#ffffff", "#aefcff", "#ffe600", "#80d8ff"], bpm: 126, transpose: 2, lead: 1 },
-    { name: "붉은 노을", bg: ["#2b0512", "#5e0f1e", "#8a2a12"], planet: "#6e1423", planet2: "#a83a1e", ring: "rgba(255,145,0,.6)", planetPos: [452, 170, 52], accent: "#ffd54f", accent2: "#ffab91", bullet: "#fff176", ebullet: "#69f0ae", enemy: ["#ffd54f", "#ff8a80", "#69f0ae", "#ffffff"], stars: ["#ffffff", "#ffd54f", "#ffab91", "#ff8a80"], bpm: 112, transpose: -2, lead: 2 },
-    { name: "초록 숲", bg: ["#021f12", "#06402a", "#0a5c36"], planet: "#0b4d2e", planet2: "#12805c", ring: "rgba(105,240,174,.55)", planetPos: [92, 120, 40], accent: "#b9f6ca", accent2: "#ffe082", bullet: "#ccff90", ebullet: "#ff4081", enemy: ["#ffeb3b", "#ff80ab", "#69f0ae", "#ffffff"], stars: ["#ffffff", "#b9f6ca", "#ffe082", "#69f0ae"], bpm: 132, transpose: 3, lead: 1 },
-    { name: "황금 사막", bg: ["#241300", "#4d2c00", "#7a4a08"], planet: "#6b3f0a", planet2: "#a86f14", ring: "rgba(255,214,0,.55)", planetPos: [460, 140, 46], accent: "#ffe082", accent2: "#80d8ff", bullet: "#ffffff", ebullet: "#ff1744", enemy: ["#69f0ae", "#80d8ff", "#ff80ab", "#ffffff"], stars: ["#ffffff", "#ffe082", "#ffd54f", "#ffab91"], bpm: 108, transpose: -5, lead: 0 },
-    { name: "분홍 벚꽃", bg: ["#2b0620", "#5c1042", "#8a1c5c"], planet: "#70184f", planet2: "#a83a7d", ring: "rgba(255,128,171,.6)", planetPos: [88, 165, 42], accent: "#ffd1ec", accent2: "#b9f6ca", bullet: "#ffffff", ebullet: "#00e5ff", enemy: ["#b9f6ca", "#ffe082", "#80d8ff", "#ffffff"], stars: ["#ffffff", "#ffd1ec", "#ff80ab", "#ffe082"], bpm: 128, transpose: 5, lead: 2 },
-    { name: "얼음 하늘", bg: ["#06263f", "#0d4a73", "#1778a8"], planet: "#7fc7e8", planet2: "#cfefff", ring: "rgba(255,255,255,.65)", planetPos: [455, 125, 40], accent: "#e1f5fe", accent2: "#ffd54f", bullet: "#ffffff", ebullet: "#ff4081", enemy: ["#ff8a80", "#ffd54f", "#b9f6ca", "#ff80ab"], stars: ["#ffffff", "#e1f5fe", "#aefcff", "#ffd54f"], bpm: 118, transpose: -4, lead: 1 },
-    { name: "검붉은 용암", bg: ["#120202", "#330606", "#5c1206"], planet: "#4d0d05", planet2: "#8a2408", ring: "rgba(255,61,0,.6)", planetPos: [86, 135, 48], accent: "#ffab91", accent2: "#ffe082", bullet: "#ffea00", ebullet: "#69f0ae", enemy: ["#ffe082", "#69f0ae", "#80d8ff", "#ffffff"], stars: ["#ffffff", "#ffab91", "#ffe082", "#ff8a65"], bpm: 136, transpose: 1, lead: 2 },
-    { name: "청록 심해", bg: ["#011a1a", "#063f3f", "#0a5c52"], planet: "#064d47", planet2: "#0f8073", ring: "rgba(167,255,235,.55)", planetPos: [458, 160, 42], accent: "#a7ffeb", accent2: "#ffd1ec", bullet: "#ccff90", ebullet: "#ff5252", enemy: ["#ffd54f", "#ff80ab", "#b9f6ca", "#ffffff"], stars: ["#ffffff", "#a7ffeb", "#ffd1ec", "#69f0ae"], bpm: 122, transpose: -3, lead: 0 },
-    { name: "황금 왕좌", bg: ["#1a0533", "#3d0a5c", "#6b4a00"], planet: "#5c3d00", planet2: "#a87d14", ring: "rgba(255,214,0,.7)", planetPos: [270, 130, 54], accent: "#ffe600", accent2: "#ff80ab", bullet: "#ffffff", ebullet: "#00e5ff", enemy: ["#69f0ae", "#ff5252", "#80d8ff", "#ffe600"], stars: ["#ffffff", "#ffe600", "#ff80ab", "#7df9ff"], bpm: 132, transpose: 4, lead: 1 }
+    { name: "보랏빛 우주", bg: ["#0d0640", "#170b52", "#24106e"], planet: "#241056", planet2: "#33176e", ring: "rgba(255,45,149,.55)", planetPos: [462, 118, 44], accent: "#7df9ff", accent2: "#39ff6a", bullet: "#ffe600", ebullet: "#ff2d95", enemy: ["#39ff6a", "#ff4fd8", "#ff9100", "#ffe600"], stars: ["#ffffff", "#7df9ff", "#ffe600", "#ff9de2"], bpm: 103, transpose: 0, lead: 0 },
+    { name: "푸른 파도", bg: ["#021a33", "#063a5e", "#0a5a7a"], planet: "#0b3d66", planet2: "#12648f", ring: "rgba(125,249,255,.6)", planetPos: [84, 150, 38], accent: "#7df9ff", accent2: "#ffe600", bullet: "#aefcff", ebullet: "#ff5252", enemy: ["#2ee6a8", "#ffd54f", "#ff8a65", "#ffffff"], stars: ["#ffffff", "#aefcff", "#ffe600", "#80d8ff"], bpm: 103, transpose: 2, lead: 1 },
+    { name: "붉은 노을", bg: ["#2b0512", "#5e0f1e", "#8a2a12"], planet: "#6e1423", planet2: "#a83a1e", ring: "rgba(255,145,0,.6)", planetPos: [452, 170, 52], accent: "#ffd54f", accent2: "#ffab91", bullet: "#fff176", ebullet: "#69f0ae", enemy: ["#ffd54f", "#ff8a80", "#69f0ae", "#ffffff"], stars: ["#ffffff", "#ffd54f", "#ffab91", "#ff8a80"], bpm: 103, transpose: -2, lead: 2 },
+    { name: "초록 숲", bg: ["#021f12", "#06402a", "#0a5c36"], planet: "#0b4d2e", planet2: "#12805c", ring: "rgba(105,240,174,.55)", planetPos: [92, 120, 40], accent: "#b9f6ca", accent2: "#ffe082", bullet: "#ccff90", ebullet: "#ff4081", enemy: ["#ffeb3b", "#ff80ab", "#69f0ae", "#ffffff"], stars: ["#ffffff", "#b9f6ca", "#ffe082", "#69f0ae"], bpm: 103, transpose: 3, lead: 1 },
+    { name: "황금 사막", bg: ["#241300", "#4d2c00", "#7a4a08"], planet: "#6b3f0a", planet2: "#a86f14", ring: "rgba(255,214,0,.55)", planetPos: [460, 140, 46], accent: "#ffe082", accent2: "#80d8ff", bullet: "#ffffff", ebullet: "#ff1744", enemy: ["#69f0ae", "#80d8ff", "#ff80ab", "#ffffff"], stars: ["#ffffff", "#ffe082", "#ffd54f", "#ffab91"], bpm: 103, transpose: -5, lead: 0 },
+    { name: "분홍 벚꽃", bg: ["#2b0620", "#5c1042", "#8a1c5c"], planet: "#70184f", planet2: "#a83a7d", ring: "rgba(255,128,171,.6)", planetPos: [88, 165, 42], accent: "#ffd1ec", accent2: "#b9f6ca", bullet: "#ffffff", ebullet: "#00e5ff", enemy: ["#b9f6ca", "#ffe082", "#80d8ff", "#ffffff"], stars: ["#ffffff", "#ffd1ec", "#ff80ab", "#ffe082"], bpm: 103, transpose: 5, lead: 2 },
+    { name: "얼음 하늘", bg: ["#06263f", "#0d4a73", "#1778a8"], planet: "#7fc7e8", planet2: "#cfefff", ring: "rgba(255,255,255,.65)", planetPos: [455, 125, 40], accent: "#e1f5fe", accent2: "#ffd54f", bullet: "#ffffff", ebullet: "#ff4081", enemy: ["#ff8a80", "#ffd54f", "#b9f6ca", "#ff80ab"], stars: ["#ffffff", "#e1f5fe", "#aefcff", "#ffd54f"], bpm: 103, transpose: -4, lead: 1 },
+    { name: "검붉은 용암", bg: ["#120202", "#330606", "#5c1206"], planet: "#4d0d05", planet2: "#8a2408", ring: "rgba(255,61,0,.6)", planetPos: [86, 135, 48], accent: "#ffab91", accent2: "#ffe082", bullet: "#ffea00", ebullet: "#69f0ae", enemy: ["#ffe082", "#69f0ae", "#80d8ff", "#ffffff"], stars: ["#ffffff", "#ffab91", "#ffe082", "#ff8a65"], bpm: 103, transpose: 1, lead: 2 },
+    { name: "청록 심해", bg: ["#011a1a", "#063f3f", "#0a5c52"], planet: "#064d47", planet2: "#0f8073", ring: "rgba(167,255,235,.55)", planetPos: [458, 160, 42], accent: "#a7ffeb", accent2: "#ffd1ec", bullet: "#ccff90", ebullet: "#ff5252", enemy: ["#ffd54f", "#ff80ab", "#b9f6ca", "#ffffff"], stars: ["#ffffff", "#a7ffeb", "#ffd1ec", "#69f0ae"], bpm: 103, transpose: -3, lead: 0 },
+    { name: "황금 왕좌", bg: ["#1a0533", "#3d0a5c", "#6b4a00"], planet: "#5c3d00", planet2: "#a87d14", ring: "rgba(255,214,0,.7)", planetPos: [270, 130, 54], accent: "#ffe600", accent2: "#ff80ab", bullet: "#ffffff", ebullet: "#00e5ff", enemy: ["#69f0ae", "#ff5252", "#80d8ff", "#ffe600"], stars: ["#ffffff", "#ffe600", "#ff80ab", "#7df9ff"], bpm: 103, transpose: 4, lead: 1 }
   ];
   function curTheme() { return THEMES[(stage - 1) % 10]; }
   function stageRound() { return Math.floor((stage - 1) / 10); } /* 0=1회차, 1=2회차… */
   function themeTranspose() { return curTheme().transpose + stageRound() * 2; }
   function applyTheme() {
     var th = curTheme();
-    BPM = Math.min(148, th.bpm + stageRound() * 4);
+    BPM = 103; /* 모든 곡 공통 103 BPM */
     STEP = 60 / BPM / 4;
     if (echoNode) echoNode.delayTime.value = 60 / BPM / 2;
     document.documentElement.style.setProperty("--accent", th.accent);
@@ -872,13 +1015,64 @@
     setHud(hudScoreEl, "s", pad(score, 6));
     setHud(hudHiEl, "h", pad(hiScore, 6));
     setHud(hudStageEl, "g", String(stage));
-    setHud(hudPwrEl, "p", String(power));
+    setHud(hudPwrEl, "p", power + "/" + MAX_PWR);
+    syncBombHud();
+  }
+  /* 총알: 점수 기반 자동 업그레이드 (1발 → 1,000점 2발 → 3,500점 3발, 하드 캡 3발) */
+  function powerForScore(s) { return s >= PWR_SCORE_3 ? 3 : s >= PWR_SCORE_2 ? 2 : 1; }
+  function syncPower(announce) {
+    var np = Math.min(MAX_PWR, powerForScore(score));
+    if (np > power) {
+      power = np;
+      if (announce !== false) {
+        toast("총알 " + power + "발! (" + MAX_PWR + "발 최대)");
+        addText(player.x, player.y - 46, "총알 " + power + "발!", "#39ff6a");
+        SFX.power();
+      }
+    }
+    if (power > MAX_PWR) power = MAX_PWR; /* 어떤 경우에도 3발 초과 불가 */
+    return power;
+  }
+  /* 폭탄: 스테이지당 최대 3회, 스테이지 점수 300점마다 1회씩 해금 */
+  function bombsUnlocked() { return Math.min(BOMB_MAX, Math.floor(stageScore / BOMB_STEP)); }
+  function bombsAvailable() { return Math.max(0, bombsUnlocked() - stageBombsUsed); }
+  function bombLabel() {
+    var avail = bombsAvailable();
+    if (avail > 0) return "폭탄 " + avail + "/" + BOMB_MAX;
+    if (stageBombsUsed >= BOMB_MAX) return "완료(" + BOMB_MAX + "/" + BOMB_MAX + ")";
+    return "폭탄 0/" + BOMB_MAX;
+  }
+  var lastUnlocked = 0;
+  function syncBombHud() {
+    if (!bombBtnEl) return;
+    var txt = bombLabel();
+    if (hudCache.bomb !== txt) {
+      hudCache.bomb = txt;
+      bombBtnEl.textContent = txt;
+      bombBtnEl.classList.toggle("locked", bombsAvailable() <= 0 && stageBombsUsed < BOMB_MAX);
+      bombBtnEl.classList.toggle("done", stageBombsUsed >= BOMB_MAX);
+    }
+  }
+  /* 점수 추가 한 곳: 누적 점수·스테이지 점수·총알/폭탄 해금을 함께 갱신 */
+  function addScore(pts) {
+    if (!pts) return;
+    score += pts; stageScore += pts;
+    if (score > hiScore) hiScore = score;
+    syncPower(true);
+    var unl = bombsUnlocked();
+    if (unl > lastUnlocked) {
+      lastUnlocked = unl;
+      toast("폭탄 " + unl + "회 해금! (" + (unl * BOMB_STEP) + "점)");
+      SFX.power();
+    }
+    syncBombHud();
   }
 
   function resetStage() {
     bullets = []; ebullets = []; enemies = []; items = []; rings = []; boss = null;
     kills = 0; waveN = 0; rowCursor = 0; spawnT = 0.25; bossSpawned = false; stageDone = false;
     combo = 0; comboT = 0; stageBonus = 0;
+    stageScore = 0; stageBombsUsed = 0; lastUnlocked = 0; syncBombHud();
     killGoal = 14 + Math.min(stage, 10) * 4 + stageRound() * 6;
     banner = ""; bannerT = 0;
     applyTheme();
@@ -887,6 +1081,7 @@
   function stageClear() {
     clearedStage = stage;
     phase = "clear"; phaseT = CLEAR_T;
+    stopBgm(); /* 클리어 진입 즉시 배경음악 완전 정지 (효과음은 그대로) */
     ebullets = []; enemies = [];
     SFX.clear();
   }
@@ -901,28 +1096,30 @@
     initAudio();
     if (state === "playing" || state === "paused") return;
     if (credits <= 0) insertCoin();
-    credits--; score = 0; lives = 3; bombs = 3; stage = 1; power = 1; shield = false;
+    credits--; score = 0; lives = 3; stage = 1; power = 1; shield = false;
+    stageScore = 0; stageBombsUsed = 0; lastUnlocked = 0;
     player.x = W / 2; player.y = H - PLANE_HOME; player.vx = 0; player.vy = 0;
     player.alive = true; player.invuln = 1.6; player.tilt = 0; player.muzzle = 0;
     state = "playing";
     resetStage();
-    restartMusic(0.45);
+    playBgm(stage, 0.45);
     SFX.start();
     syncHud();
   }
   function insertCoin() { initAudio(); if (credits < 9) credits++; SFX.coin(); }
   function gameOver() {
     state = "gameover";
+    stopBgm();
     if (score > hiScore) { hiScore = score; saveHi(); }
     syncHud();
   }
   function nextStage() {
-    if (stage % 10 === 0) { score += 2000; lives = Math.min(5, lives + 1); } /* 10단계마다 보너스·목숨 */
-    stage++; bombs = Math.min(5, bombs + 1);
+    if (stage % 10 === 0) { addScore(2000); lives = Math.min(5, lives + 1); } /* 10단계마다 보너스·목숨 */
+    stage++;
     player.invuln = Math.max(player.invuln, 1.6);
     if (score > hiScore) { hiScore = score; saveHi(); }
     resetStage();
-    restartMusic(0.12);
+    playBgm(stage, 0.12); /* 새 스테이지는 반드시 다른 곡으로 */
     var tr = themeTranspose();
     [69, 72, 76, 81].forEach(function (m, i) { tone(midiHz(m + tr), 0.16, "square", 0.06, null, i * 0.1); });
     syncHud();
@@ -1056,9 +1253,10 @@
 
   /* ---------- 전투 ---------- */
   function playerShoot() {
-    var offsets = power === 1 ? [0] : power === 2 ? [-9, 9] : power === 3 ? [-15, 0, 15] : [-20, -7, 7, 20];
+    var pw = Math.max(1, Math.min(MAX_PWR, power));
+    var offsets = pw === 1 ? [0] : pw === 2 ? [-9, 9] : [-15, 0, 15];
     offsets.forEach(function (off) {
-      var vx = power >= 3 ? off * 2.4 : 0;
+      var vx = pw >= 3 ? off * 2.4 : 0;
       bullets.push({ x: player.x + off, y: player.y - 26, vx: vx, vy: -840, r: 6 });
     });
     player.muzzle = 0.06;
@@ -1076,14 +1274,28 @@
     holdFireT = HOLD_FIRE_INTERVAL;
   }
   function useBomb() {
-    if (state !== "playing" || phase !== "fight" || bombs <= 0 || !player.alive) return false;
-    bombs--; flash = 0.3; shake = Math.max(shake, 12);
+    if (state !== "playing" || phase !== "fight" || !player.alive) return false;
+    if (bombsAvailable() <= 0) {
+      if (stageBombsUsed >= BOMB_MAX) {
+        toast("이번 스테이지 폭탄 3/3 모두 사용!");
+        addText(player.x, player.y - 46, "폭탄 완료 3/3", "#ff9de2");
+      } else {
+        var needScore = (bombsUnlocked() + 1) * BOMB_STEP;
+        toast("폭탄 잠김 · " + needScore + "점↑ (남은 " + Math.max(0, needScore - stageScore) + "점)");
+        addText(player.x, player.y - 46, needScore + "점↑ 폭탄 해금", "#ff9de2");
+      }
+      tone(196, 0.14, "square", 0.04, 98);
+      return false;
+    }
+    stageBombsUsed++;
+    flash = 0.3; shake = Math.max(shake, 12);
     addRing(player.x, player.y, "#7df9ff", 420, 0.5, 6);
     addRing(player.x, player.y, "#ffffff", 260, 0.32, 4);
     ebullets = [];
     enemies.slice().forEach(function (e) { damageEnemy(e, 6); });
     if (boss) { boss.hp -= 46; if (boss.hp <= 0) killBoss(); }
     SFX.bomb(); vibrate(40);
+    syncBombHud();
     return true;
   }
   function damageEnemy(e, dmg) {
@@ -1094,9 +1306,9 @@
     var pts = e.type === "carrier" ? 1000 : e.type === "alienC" ? 300 : e.type === "alienB" ? 200 : 100;
     if (comboT > 0) combo++; else combo = 1;
     comboT = 2.2;
-    score += pts;
+    addScore(pts);
     addText(e.x, e.y - 6, "+" + pts, "#ffe600");
-    if (combo >= 5 && combo % 5 === 0) { score += 300; addText(e.x, e.y - 28, combo + "콤보 +300", "#7df9ff"); SFX.power(); }
+    if (combo >= 5 && combo % 5 === 0) { addScore(300); addText(e.x, e.y - 28, combo + "콤보 +300", "#7df9ff"); SFX.power(); }
     explode(e.x, e.y, ["#ffe600", "#ff9100", "#ff2d55", "#ffffff"], e.type === "carrier" ? 40 : 18, 200);
     if (e.type === "carrier") addRing(e.x, e.y, "#ffe600", 130, 0.35, 5);
     shake = Math.max(shake, e.type === "carrier" ? 8 : 3);
@@ -1106,7 +1318,7 @@
     if (score > hiScore) hiScore = score;
   }
   function killBoss() {
-    score += 5000; addText(boss.x, boss.y, "+5000", "#7df9ff");
+    addScore(5000); addText(boss.x, boss.y, "+5000", "#7df9ff");
     explode(boss.x, boss.y, ["#ffe600", "#ff2d95", "#7df9ff", "#ffffff", "#ff9100"], 110, 320);
     addRing(boss.x, boss.y, "#ffe600", 280, 0.6, 8);
     addRing(boss.x, boss.y, "#ff2d95", 190, 0.45, 6);
@@ -1131,7 +1343,7 @@
     explode(player.x, player.y, ["#ffe600", "#ff2d55", "#29e6ff", "#ffffff"], 60, 300);
     addRing(player.x, player.y, "#ff2d55", 130, 0.4, 5);
     shake = 15; flash = 0.14; SFX.hurt(); vibrate(70);
-    lives--; power = Math.max(1, power - 1);
+    lives--; /* 총알은 점수 기반이라 목숨을 잃어도 줄지 않습니다 */
     player.alive = false; player.vx = 0; player.vy = 0; player.tilt = 0; player.respawnT = 1.3;
     ebullets = [];
   }
@@ -1161,7 +1373,7 @@
     } else if (phase === "fight" && !boss) {
       if (kills >= killGoal && enemies.length === 0) {
         if (stage % 5 === 0 && !bossSpawned) spawnBoss(); /* 보스는 5·10·15·20스테이지 */
-        else { stageBonus = 500; score += 500; stageClear(); }
+        else { stageBonus = 500; addScore(500); stageClear(); }
       } else if (kills < killGoal) {
         spawnT -= dt;
         if (spawnT <= 0) {
@@ -1314,8 +1526,8 @@
     items = items.filter(function (it) {
       it.t += dt; it.y += it.vy * dt; it.x += Math.sin(it.t * 4) * 26 * dt;
       if (player.alive && Math.hypot(it.x - player.x, it.y - player.y) < 34) {
-        if (it.kind === "P") { if (power < 4) { power++; addText(player.x, player.y - 40, "파워 업!", "#39ff6a"); } else { score += 500; addText(player.x, player.y - 40, "+500", "#39ff6a"); } }
-        if (it.kind === "B") { bombs = Math.min(5, bombs + 1); addText(player.x, player.y - 40, "폭탄 +1", "#29e6ff"); }
+        if (it.kind === "P") { addScore(300); addText(player.x, player.y - 40, "P +300점", "#39ff6a"); }
+        if (it.kind === "B") { addScore(Math.floor(BOMB_STEP / 2)); addText(player.x, player.y - 40, "폭탄 게이지 +150점", "#29e6ff"); }
         if (it.kind === "S") { shield = true; addText(player.x, player.y - 40, "실드!", "#7df9ff"); }
         SFX.power();
         return false;
@@ -1338,6 +1550,18 @@
     ctx.lineJoin = "round"; ctx.lineWidth = Math.max(2.5, size * 0.16); ctx.strokeStyle = "rgba(0,0,0,.92)";
     ctx.strokeText(str, x, y);
     ctx.fillStyle = color; ctx.fillText(str, x, y);
+  }
+  /* 긴 안내 문장을 캔버스 폭에 맞춰 줄바꿈 */
+  function krLines(str, size, maxW) {
+    ctx.font = "800 " + size + "px 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+    var words = str.split(" "), lines = [], cur = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? cur + " " + words[i] : words[i];
+      if (cur && ctx.measureText(test).width > maxW) { lines.push(cur); cur = words[i]; }
+      else cur = test;
+    }
+    if (cur) lines.push(cur);
+    return lines;
   }
   function drawBoss() {
     var b = boss, x = b.x, y = b.y;
@@ -1583,10 +1807,13 @@
     /* 생명·폭탄 아이콘 + 콤보 */
     if (state === "playing" || state === "paused") {
       for (var li = 0; li < Math.max(0, lives); li++) drawSprite(SPR.player, 26 + li * 32, H - 18, 1.45, th.accent);
-      for (var bj = 0; bj < bombs; bj++) {
-        ctx.fillStyle = "#0091ea"; ctx.beginPath(); ctx.arc(W - 24 - bj * 26, H - 17, 10, 0, 7); ctx.fill();
-        ctx.strokeStyle = "#7df9ff"; ctx.lineWidth = 2; ctx.stroke();
-        pxText("B", W - 24 - bj * 26, H - 16, 11, "#fff");
+      var bAvail = bombsAvailable();
+      for (var bj = 0; bj < BOMB_MAX; bj++) {
+        var bx = W - 24 - bj * 26, bOn = bj < bAvail;
+        ctx.fillStyle = bOn ? "#0091ea" : "rgba(80,90,120,.42)";
+        ctx.beginPath(); ctx.arc(bx, H - 17, 10, 0, 7); ctx.fill();
+        ctx.strokeStyle = bOn ? "#7df9ff" : "rgba(160,170,200,.42)"; ctx.lineWidth = 2; ctx.stroke();
+        pxText("B", bx, H - 16, 11, bOn ? "#fff" : "rgba(255,255,255,.32)");
       }
       if (combo >= 2 && comboT > 0) pxText("COMBO ×" + combo, W / 2, 15, 15, "#ffe600");
 
@@ -1623,30 +1850,49 @@
       if (Math.floor(performance.now() / 300) % 2 === 0) pxText("READY", W / 2, b0 + 262, 20, "#ffe600");
     }
 
-    /* 대기 화면 (타이틀) */
+    /* 대기 화면 (타이틀) — 규칙 설명·건강 안내까지 390×844 한 화면에 */
     if (state === "attract") {
+      var k = H / 540;
       ctx.save();
-      ctx.shadowColor = th.accent; ctx.shadowBlur = 16;
-      krText("케비라의 신나는 놀이터", W / 2, H * 0.135, 35, th.accent);
+      ctx.shadowColor = th.accent; ctx.shadowBlur = 15;
+      krText("케비라의 신나는 놀이터", W / 2, 56 * k, 34 * k, th.accent);
       ctx.restore();
-      pxText("K E B I R A   A R C A D E", W / 2, H * 0.135 + 33, 11, "#ff9de2");
-      var ly = [H * 0.285, H * 0.285 + 44, H * 0.285 + 88, H * 0.285 + 132];
-      drawSprite(SPR.alienA, 118, ly[0], 2.9, th.enemy[0]); pxText("100 PTS", 174, ly[0], 15, th.enemy[0], "left");
-      drawSprite(SPR.alienB, 118, ly[1], 2.9, th.enemy[1]); pxText("200 PTS", 174, ly[1], 15, th.enemy[1], "left");
-      drawSprite(SPR.alienC, 118, ly[2], 2.9, th.enemy[2]); pxText("300 PTS", 174, ly[2], 15, th.enemy[2], "left");
-      drawSprite(SPR.carrier, 118, ly[3], 2.9, th.enemy[3]); pxText("1000 PTS", 174, ly[3], 15, th.enemy[3], "left");
-      var prY = H * 0.635;
+      pxText("K E B I R A   A R C A D E", W / 2, 82 * k, 10.5 * k, "#ff9de2");
+      var ly = [116 * k, 148 * k, 180 * k, 212 * k];
+      drawSprite(SPR.alienA, 118 * k, ly[0], 2.55 * k, th.enemy[0]); pxText("100 PTS", 170 * k, ly[0], 14 * k, th.enemy[0], "left");
+      drawSprite(SPR.alienB, 118 * k, ly[1], 2.55 * k, th.enemy[1]); pxText("200 PTS", 170 * k, ly[1], 14 * k, th.enemy[1], "left");
+      drawSprite(SPR.alienC, 118 * k, ly[2], 2.55 * k, th.enemy[2]); pxText("300 PTS", 170 * k, ly[2], 14 * k, th.enemy[2], "left");
+      drawSprite(SPR.carrier, 118 * k, ly[3], 2.55 * k, th.enemy[3]); pxText("1000 PTS", 170 * k, ly[3], 14 * k, th.enemy[3], "left");
+      /* 규칙 설명 박스 */
+      var rx = 16, rw = W - 32, ry = 234 * k, rh = 50 * k;
+      ctx.fillStyle = "rgba(8,4,28,.78)"; ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeStyle = "rgba(125,249,255,.55)"; ctx.lineWidth = 1.5; ctx.strokeRect(rx, ry, rw, rh);
+      krText("총알: 1발 → 1,000점 2발 → 3,500점 3발(최대)", W / 2, ry + 16 * k, 13.2 * k, "#ffe600");
+      krText("폭탄: 스테이지당 최대 3회 (300점마다 1회 해금)", W / 2, ry + 36 * k, 13.2 * k, "#7df9ff");
+      /* 건강 안내 박스 */
+      var hx = 16, hw = W - 32, hy = 290 * k, hh = 74 * k;
+      ctx.fillStyle = "rgba(28,10,20,.80)"; ctx.fillRect(hx, hy, hw, hh);
+      ctx.strokeStyle = "rgba(255,213,79,.55)"; ctx.lineWidth = 1.5; ctx.strokeRect(hx, hy, hw, hh);
+      var hs = 11.3 * k, hlh = 15.5 * k, hpad = 8 * k;
+      var w1 = krLines("⚠ 주의: 60대 이상 고혈압·심신이 불안정하신 분은 이용을 삼가시는 게 좋습니다.", hs, hw - 14);
+      var w2 = krLines("🧠 치매가 염려되시는 분께는 두뇌 활동으로 적극 추천합니다! (오락용 · 의료 효과 아님)", hs, hw - 14);
+      var hty = hy + hpad + hs * 0.6;
+      w1.forEach(function (ln, i) { krText(ln, W / 2, hty + i * hlh, hs, "#ffd54f"); });
+      var hty2 = hty + w1.length * hlh + 1 * k;
+      w2.forEach(function (ln, i) { krText(ln, W / 2, hty2 + i * hlh, hs, "#b9f6ca"); });
+      /* 시작 안내 */
+      var prY = 386 * k;
       if (Math.floor(performance.now() / 460) % 2 === 0) {
-        if (credits > 0) { pxText("PRESS START", W / 2, prY, 24, "#39ff6a"); krText("시작 버튼을 누르세요!", W / 2, prY + 30, 19, "#fff"); }
-        else { pxText("INSERT COIN", W / 2, prY, 24, "#ffe600"); krText("먼저 동전을 넣으세요", W / 2, prY + 30, 19, "#fff"); }
+        if (credits > 0) { pxText("PRESS START", W / 2, prY, 24 * k, "#39ff6a"); krText("시작 버튼을 누르세요!", W / 2, prY + 22 * k, 18 * k, "#fff"); }
+        else { pxText("INSERT COIN", W / 2, prY, 24 * k, "#ffe600"); krText("먼저 동전을 넣으세요", W / 2, prY + 22 * k, 18 * k, "#fff"); }
       }
-      var hy = prY + 62;
-      krText("◀ ▶ 바를 밀어 이동", W / 2, hy, 17, "#7df9ff");
-      krText("누르면 연속 발사 · 떼면 멈춤", W / 2, hy + 25, 17, "#ffe600");
-      krText("꾹 누르면 폭탄 발사", W / 2, hy + 50, 17, "#ff9de2");
-      krText("5 · 10 · 15 스테이지에 보스 출현", W / 2, hy + 75, 15, "#ffffff");
-      pxText("CREDIT " + credits, 14, H - 18, 13, "#7df9ff", "left");
-      pxText("HI " + pad(hiScore, 6), W - 14, H - 18, 13, "#ffe600", "right");
+      /* 조작 안내 */
+      krText("◀ ▶ 바를 밀어 이동", W / 2, 434 * k, 14.5 * k, "#7df9ff");
+      krText("누르면 연속 발사 · 떼면 멈춤", W / 2, 452 * k, 14.5 * k, "#ffe600");
+      krText("꾹 누르면 폭탄 발사", W / 2, 470 * k, 14.5 * k, "#ff9de2");
+      krText("5 · 10 · 15 스테이지에 보스 출현", W / 2, 487 * k, 13 * k, "#ffffff");
+      pxText("CREDIT " + credits, 14, H - 15, 13, "#7df9ff", "left");
+      pxText("HI " + pad(hiScore, 6), W - 14, H - 15, 13, "#ffe600", "right");
     }
 
     /* 게임 오버 */
@@ -1762,8 +2008,7 @@
     setCharge(Math.min(1, p));
     if (p >= 1) {
       hold.fired = true; setCharge(0);
-      if (bombs > 0) { if (useBomb()) flashBar(); }
-      else { addText(player.x, player.y - 46, "폭탄 없음", "#ff9de2"); tone(196, 0.18, "square", 0.05, 98); }
+      if (useBomb()) flashBar(); /* 잠김·소진이면 useBomb이 안내 토스트를 띄웁니다 */
     }
   }
 
