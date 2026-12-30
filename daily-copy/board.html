@@ -21,9 +21,9 @@
 <body>
 <div class="wrap">
   <h1>📊 옵션 시세표 전광판</h1>
-  <p class="sub">시가 0.50~8.00 전체 (콜 43 · 풋 49, 시가 오름차순) · 선물 전일 비교·미니 차트 포함</p>
+  <p class="sub">시가 0.50~8.00 전체 (콜 41 · 풋 51, 시가 오름차순) · 선물 전일 비교·미니 차트 포함</p>
   <div class="btns">
-    <a class="btn btn-primary" href="board.png?v=20261229" download="옵션시세표전광판-20261229.png">갤러리 저장</a>
+    <a class="btn btn-primary" href="board.png?v=20261230" download="옵션시세표전광판-20261230.png">갤러리 저장</a>
     <button class="btn btn-sub" onclick="shareImg()">공유 저장</button>
   </div>
   <div class="btns">
@@ -32,13 +32,13 @@
     <button class="btn btn-copy" onclick="copyText('g', '태그')">태그 복사</button>
   </div>
   <div id="msg" class="msg"></div>
-  <img src="board.png?v=20261229" alt="옵션 시세표 전광판">
+  <img src="board.png?v=20261230" alt="옵션 시세표 전광판">
 </div>
 <script>
 const DATA = {
-  t: '옵션 시세표 전광판 (2026.12.29 화)',
-  b: '2026년 12월 29일 (화) 코스피200 정규장 마감 기준 옵션 시세표 전광판입니다.\n\n[코스피200 선물 202703]\n• 종가: 802.45 (▲23.75)\n• 시가: 789.75 / 고가: 802.60 / 저가: 786.25\n• 당일 진폭: 16.35p (27p 기준보다 10.65p 좁음)\n• 전일(12-28) 대비: 종가 ▲23.75 · 시가 ▲4.25 · 고가 ▲8.00 · 저가 ▲10.45 · 진폭 ▼2.45p\n• ±27p 대응선: 상단 805.70 (고가 3.10p 미달) / 하단 751.70 (저가 34.55p 위)\n\n[옵션 시세표 기준]\n• 시가 0.50 ~ 8.00 전체 종목 (시가 오름차순)\n• 콜(CALL) 43종목 · 풋(PUT) 49종목\n• 콜 최대 거래: 900콜 7,426계약 · 950콜 3,404계약 · 850콜 3,069계약\n• 풋 최대 거래: 605풋 5,036계약 · 700풋 3,926계약 · 650풋 2,673계약\n• 총 거래량: 콜 22,218 · 풋 20,484\n\n▶ 가격 포럼(네이버 카페): https://cafe.naver.com/ds2fnj10\n▶ 유튜브 케비라: https://www.youtube.com/@Kebira73',
-  g: '#옵션시세표전광판 #코스피200옵션 #코스피200선물 #12월29일증시 #장마감시황 #헷지라이브'
+  t: '옵션 시세표 전광판 (2026.12.30 수)',
+  b: '2026년 12월 30일 (수) 코스피200 정규장 마감 기준 옵션 시세표 전광판입니다.\n\n[코스피200 선물 202703]\n• 종가: 785.45 (▼17.00)\n• 시가: 785.05 / 고가: 789.45 / 저가: 780.30\n• 당일 진폭: 9.15p (27p 기준보다 17.85p 좁음)\n• 전일(12-29) 대비: 종가 ▼17.00 · 시가 ▼4.70 · 고가 ▼13.15 · 저가 ▼5.95 · 진폭 ▼7.20p\n• ±27p 대응선: 상단 829.45 (고가 40.00p 미달) / 하단 775.45 (저가 4.85p 위)\n\n[옵션 시세표 기준]\n• 시가 0.50 ~ 8.00 전체 종목 (시가 오름차순)\n• 콜(CALL) 41종목 · 풋(PUT) 51종목\n• 콜 최대 거래: 900콜 5,681계약 · 850콜 3,617계약 · 880콜 3,134계약\n• 풋 최대 거래: 605풋 3,870계약 · 700풋 3,217계약 · 650풋 2,522계약\n• 총 거래량: 콜 23,290 · 풋 17,060\n\n▶ 가격 포럼(네이버 카페): https://cafe.naver.com/ds2fnj10\n▶ 유튜브 케비라: https://www.youtube.com/@Kebira73',
+  g: '#옵션시세표전광판 #코스피200옵션 #코스피200선물 #12월30일증시 #장마감시황 #헷지라이브'
 };
 async function copyText(k, label) {
   const m = document.getElementById('msg');
@@ -58,9 +58,9 @@ async function copyText(k, label) {
 async function shareImg() {
   const m = document.getElementById('msg');
   try {
-    const res = await fetch('board.png?v=20261229');
+    const res = await fetch('board.png?v=20261230');
     const blob = await res.blob();
-    const file = new File([blob], '옵션시세표전광판-20261229.png', { type: 'image/png' });
+    const file = new File([blob], '옵션시세표전광판-20261230.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: '옵션 시세표 전광판' });
       m.textContent = '공유 창에서 저장을 선택하세요.';
